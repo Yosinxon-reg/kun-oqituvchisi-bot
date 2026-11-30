@@ -268,6 +268,7 @@ const tkey = ism => norm(ism).split(/\s+/).filter(Boolean).slice(0, 2).sort().jo
 function izohlar(){
   const cnt = {}, ctr = [0, 0, 0, 0];
   for (const c of [...DATA].sort((a, b) => a.n - b.n)){
+    if (c.tur === "oy") continue;
     const k = tkey(c.ism); c.nth = cnt[k] = (cnt[k] || 0) + 1;
     const tier = c.nth === 1 ? 0 : c.nth <= 3 ? 1 : c.nth <= 6 ? 2 : 3;
     const w = c.ism.trim().split(/\s+/), ism1 = w[1] || w[0];
@@ -300,7 +301,7 @@ function gallery(){
     for (const c of rows){
       if (c.sana !== cur){ if (cur) html += "</div>"; cur = c.sana; html += `<div class="day">${sana(c.sana)}</div><div class="grid">`; }
       html += `<a class="item" href="?n=${c.n}"><img loading="lazy" src="${esc(c.thumb)}" alt="">
-        <div><div class="nm">${esc(c.ism)}</div><div class="mt">${esc(c.filial)} · ${esc(c.fan)}</div><div class="no">№ ${pad(c.n)}</div></div></a>`;
+        <div><div class="nm">${esc(c.ism)}</div><div class="mt">${esc(c.filial)} · ${esc(c.fan)}</div><div class="no">№ ${pad(c.n)}${c.tur === "oy" ? ' · <b style="color:#C38E12">🏆 Oy öqituvçisi</b>' : ''}</div></div></a>`;
     }
     $("#list").innerHTML = html + "</div>";
   };
@@ -338,7 +339,8 @@ function single(n){
     $("#main").innerHTML = `<div class="empty">№ ${pad(n)} taşakkurnoma hozirça topilmadi.<br>Agar u bugun berilgan bölsa, bir necha daqiqadan keyin qayta oçing.</div>`;
     return;
   }
-  document.title = `${c.ism} — Kun öqituvçisi`;
+  const OY = c.tur === "oy", NOM = OY ? "Oy öqituvçisi" : "Kun öqituvçisi";
+  document.title = `${c.ism} — ${NOM}`;
   const url = `${SITE}?n=${c.n}`;
   const stars = "★".repeat(Math.min(c.nth, 10)) + (c.nth > 10 ? " +" : "");
   $("#hero").innerHTML = `<a class="back" href="./">← Barça taşakkurnomalar</a>`;
@@ -346,13 +348,13 @@ function single(n){
     <div class="badge">✅ Haqiqiy taşakkurnoma · ${school(c.maktab)}</div>
     <div class="cname" id="cn">${esc(c.ism)}</div>
     <div class="cmeta"><b>${esc(c.filial)} filiali</b> · ${esc(c.fan)}<br>${sana(c.sana)} · № ${pad(c.n)}</div>
-    <div class="unvon"><span class="st">${stars}</span><span>Bu ustozning ${c.nth}-«Kun öqituvçisi» unvoni</span></div>
+    ${OY ? `<div class="unvon"><span class="st">🏆</span><span>«Oy öqituvçisi» nominatsiyasi · Noyabr 2026</span></div>` : `<div class="unvon"><span class="st">${stars}</span><span>Bu ustozning ${c.nth}-«Kun öqituvçisi» unvoni</span></div>`}
     <div class="shot"><img src="${esc(c.img)}" alt="Taşakkurnoma № ${pad(c.n)}"></div>
     <div class="note"><div class="who"><img src="assets/registon-white.svg" alt=""><div>Registon monitoring bölimi<small>${sana(c.sana)}</small></div></div>
       <p id="izoh"></p></div>
     <div class="btns">
-      <button class="btn pri wide" id="video">🎬 Tabrik videosini yuklab oliş</button>
-      <a class="btn" href="${esc(c.img)}" download="Kun-oqituvchisi-${pad(c.n)}.jpg">⬇️ Taşakkurnoma</a>
+      ${OY ? (c.video ? `<a class="btn pri wide" href="${esc(c.video)}" download="Oy-oqituvchisi-${pad(c.n)}.mp4">🎬 Tabrik videosini yuklab oliş</a>` : "") : `<button class="btn pri wide" id="video">🎬 Tabrik videosini yuklab oliş</button>`}
+      <a class="btn" href="${esc(c.img)}" download="${OY ? 'Oy' : 'Kun'}-oqituvchisi-${pad(c.n)}.jpg">⬇️ Taşakkurnoma</a>
       <button class="btn" id="share">🔗 Ulaşiş</button>
       <button class="btn wide" id="again">🎉 Yana tabriklaş</button>
     </div>
@@ -361,9 +363,9 @@ function single(n){
   </div>`;
   drawQR($("#qr"), url);
   $("#again").onclick = () => { celebrate(true); typeText($("#izoh"), c.izoh, 28); };
-  $("#video").onclick = () => makeVideo(c);
+  if ($("#video")) $("#video").onclick = () => makeVideo(c);
   $("#share").onclick = async () => {
-    try { if (navigator.share) { await navigator.share({title: document.title, text: `«Kun öqituvçisi» — ${c.ism}`, url}); return; } } catch(e){ return; }
+    try { if (navigator.share) { await navigator.share({title: document.title, text: `«${NOM}» — ${c.ism}`, url}); return; } } catch(e){ return; }
     try { await navigator.clipboard.writeText(url); toast("Havola nusxalandi"); } catch(e){ toast(url); }
   };
   const showFull = () => {
