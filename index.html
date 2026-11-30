@@ -51,6 +51,10 @@ header .leafbg{position:absolute;right:-60px;bottom:-70px;width:340px;opacity:.1
 footer{text-align:center;color:var(--mut);font:500 12px/1.6 Montserrat;padding:40px 16px 50px}
 /* ---- taşakkurnoma sahifasi ---- */
 .cert{padding:18px 0 10px}
+.pin{display:block;margin:16px 0 6px;border:2px solid #E2B33C;border-radius:18px;padding:12px;background:linear-gradient(180deg,#FFFBEF,#fff);text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(154,110,0,.15)}
+.pin img{width:100%;border-radius:10px;display:block}
+.pin .pt{font:800 13px/1.3 Montserrat;color:#9A6E00;margin:0 0 10px;letter-spacing:.04em}
+.pin .ps{font:600 12px/1.3 Montserrat;color:#5B6488;margin-top:8px}
 .badge{display:inline-flex;align-items:center;gap:8px;background:#E7F3EF;color:var(--grn);border-radius:999px;padding:9px 14px;font:700 13px/1.2 Montserrat}
 .cname{font:800 32px/1.1 Montserrat;margin:16px 0 6px;letter-spacing:.005em}
 .cmeta{font:500 15px/1.5 Montserrat;color:var(--mut)}
@@ -233,10 +237,11 @@ function celebrate(full){
 }
 
 /* ---------------- maʼlumot ---------------- */
-let DATA = [];
+let DATA = [], PIN = [];
 async function load(){
   const r = await fetch("data/certs.json?t=" + Date.now(), {cache: "no-store"});
   DATA = (await r.json()).certs || [];
+  try { PIN = (await (await fetch("f/pinned.json?t=" + Date.now(), {cache: "no-store"})).json()).pinned || []; } catch(e){ PIN = []; }
   izohlar();
 }
 
@@ -289,7 +294,7 @@ function gallery(){
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6488" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Ism, fan, filial yoki raqam" autocomplete="off"></label>
       <div class="chips" id="chips"><button class="chip on" data-f="">Hammasi</button>${fils.map(f => `<button class="chip" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></div>
-    <div id="list"></div>`;
+    ${PIN.map(pinCard).join("")}<div id="list"></div>`;
   let fsel = "";
   const draw = () => {
     const q = norm($("#q").value.trim());
@@ -309,6 +314,30 @@ function gallery(){
   $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
     document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); fsel = b.dataset.f; draw(); });
   draw();
+}
+
+
+/* ---------------- qadalgan (filial) taşakkurnomalar ---------------- */
+function pinCard(p){
+  return `<a class="pin" href="?p=${encodeURIComponent(p.id)}"><div class="pt">📌 ${esc(p.title)}</div>
+    <img src="${esc(p.img)}" alt="${esc(p.title)}"><div class="ps">${esc(p.filial)} filiali · № ${pad(p.n)} · batafsil →</div></a>`;
+}
+function pinnedPage(p){
+  document.title = `${p.title} — ${p.filial}`;
+  const url = `${SITE}?p=${encodeURIComponent(p.id)}`;
+  $("#hero").innerHTML = `<a class="back" href="./">← Barça taşakkurnomalar</a>`;
+  $("#main").innerHTML = `<div class="cert reveal">
+    <div class="badge">✅ Haqiqiy taşakkurnoma · Registon</div>
+    <div class="cname">${esc(p.filial)} filiali</div>
+    <div class="cmeta"><b>${esc(p.title)}</b><br>${sana(p.sana)} · № ${pad(p.n)}</div>
+    <div class="shot"><img src="${esc(p.img)}" alt=""></div>
+    <div class="note"><div class="who"><img src="assets/registon-white.svg" alt=""><div>Registon monitoring bölimi<small>${sana(p.sana)}</small></div></div>
+      <p>${esc(p.matn)}</p></div>
+    <div class="btns"><a class="btn pri wide" href="${esc(p.img)}" download="${esc(p.id)}.jpg">⬇️ Taşakkurnomani yuklab oliş</a></div>
+    <div class="qrsec"><div class="burst"></div>${STAR}<div class="qr" id="qr"></div>
+      <h3>Ushbu taşakkurnomaning QR kodi</h3><p>Skanerlang — taşakkurnoma şu sahifada oçiladi</p></div></div>`;
+  drawQR($("#qr"), url);
+  setTimeout(() => celebrate(false), 300);
 }
 
 /* ---------------- bitta taşakkurnoma ---------------- */
@@ -362,6 +391,7 @@ function single(n){
       <h3>Ushbu taşakkurnomaning QR kodi</h3><p>Skanerlang — taşakkurnoma va tabrik şu sahifada oçiladi</p></div>
   </div>`;
   drawQR($("#qr"), url);
+  { const pins = PIN.filter(p => p.filial === c.filial); if (pins.length) $("#main").insertAdjacentHTML("afterbegin", pins.map(pinCard).join("")); }
   $("#again").onclick = () => { celebrate(true); typeText($("#izoh"), c.izoh, 28); };
   if ($("#video")) $("#video").onclick = () => makeVideo(c);
   $("#share").onclick = async () => {
@@ -638,8 +668,9 @@ async function makeVideo(c){
 $("#mute").onclick = () => { if (!audio) return; audio.muted = !audio.muted; $("#mute").textContent = audio.muted ? "🔇" : "🔊"; };
 (async () => {
   try { await load(); } catch(e){ $("#main").innerHTML = `<div class="empty">Maʼlumotni yuklab bölmadi. Internetni tekşirib, qayta oçing.</div>`; return; }
-  const n = parseInt(new URLSearchParams(location.search).get("n"), 10);
-  if (n) single(n); else gallery();
+  const qs = new URLSearchParams(location.search), n = parseInt(qs.get("n"), 10), pid = qs.get("p");
+  if (pid && PIN.find(p => p.id === pid)) pinnedPage(PIN.find(p => p.id === pid));
+  else if (n) single(n); else gallery();
 })();
 </script>
 </body>
