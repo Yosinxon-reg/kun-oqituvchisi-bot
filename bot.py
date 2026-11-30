@@ -1256,9 +1256,70 @@ def site_tick(st, force=False):
             changed = True
     if changed:
         entries, _ = site_entries(st)
+    try:
+        entries = oy_site(st, entries)
+    except Exception:
+        traceback.print_exc()
     websayt.write_index(entries)
     websayt.push(GIT_SYNC, force=force)
     return changed
+
+
+# ================================================================ «Oy öqituvçisi» (egasi tasdiqlagan röyxat — oy/*.json)
+BOT_DIR = os.path.dirname(os.path.abspath(__file__))
+OY_DIR = os.path.join(BOT_DIR, "oy")
+
+
+def oy_tick(st):
+    """oy/*.json ni bir marta öqiydi: raqamlarni Kun öqituvçisi ketma-ketligida band qiladi va saytga qöşadi."""
+    import glob
+    changed = False
+    for f in sorted(glob.glob(os.path.join(OY_DIR, "*.json"))):
+        raw = open(f, "rb").read(); h = hashlib.md5(raw).hexdigest()
+        if h in st.setdefault("oy_files", []):
+            continue
+        ents = json.loads(raw.decode("utf-8"))["certs"]
+        used = {c["n"] for c in st["certs"]}
+        clash = sorted(e["n"] for e in ents if e["n"] in used)
+        st["oy_files"].append(h)
+        if clash:
+            audit(st, "oy", f"{os.path.basename(f)}: raqamlar band — {clash[:5]}")
+            say(st, f"⚠️ Oy öqituvçisi röyxati: {len(clash)} ta raqam allaqaçon band ({clash[0]}…). Yuklanmadi.")
+            changed = True
+            continue
+        cur = {e["n"]: e for e in st.setdefault("oy", [])}
+        for e in ents:
+            cur[e["n"]] = e
+        st["oy"] = [cur[k] for k in sorted(cur)]
+        mx = max(e["n"] for e in ents)
+        if st["next"] <= mx:
+            st["next"] = mx + 1
+        audit(st, "oy", f"{os.path.basename(f)}: {len(ents)} ta; keyingi raqam {st['next']}")
+        changed = True
+    return changed
+
+
+def oy_site(st, entries):
+    """Oy öqituvçisi taşakkurnomalarini saytga (rasm + video) çiqaradi; entries röyxatiga qöşadi."""
+    imgs = st.setdefault("site_imgs", {})
+    out = []
+    for e in st.get("oy", []):
+        n = e["n"]; src = os.path.join(BOT_DIR, e["src_img"]); want = "oy|" + e.get("v", "1")
+        if (imgs.get(str(n)) != want or not websayt.has_image(n)) and os.path.exists(src):
+            websayt.put_image(n, open(src, "rb").read()); imgs[str(n)] = want
+        vs = os.path.join(BOT_DIR, e.get("src_vid") or "-")
+        if os.path.exists(vs) and not websayt.has_video(n):
+            websayt.put_video(n, vs)
+        if not websayt.has_image(n):
+            continue
+        v = hashlib.md5(want.encode()).hexdigest()[:6]
+        x = {"n": n, "ism": e["ism"], "filial": e["filial"], "fan": e["fan"], "sana": e["sana"], "maktab": e["maktab"],
+             "tur": "oy", "nom": e.get("nom", "Oy öqituvçisi"), "izoh": e.get("matn", ""), "imzo": ["— Registon monitoring bölimi"],
+             "img": f"c/{n:04d}.jpg?v={v}", "thumb": f"c/{n:04d}_t.jpg?v={v}"}
+        if websayt.has_video(n):
+            x["video"] = f"v/{n:04d}.mp4?v={v}"
+        out.append(x)
+    return entries + out
 
 
 ONE_TIME_LISTS = ["2026-11-13"]   # egasi körsatmasi: bugungi röyxat darhol
@@ -2708,6 +2769,10 @@ def main():
         try:
             changed |= portal_tick(st, now())
             changed |= portal_cmp_tick(st, now())
+        except Exception:
+            traceback.print_exc()
+        try:
+            changed |= oy_tick(st)
         except Exception:
             traceback.print_exc()
         try:

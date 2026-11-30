@@ -49,6 +49,17 @@ def put_image(n, jpg_bytes):
     _dirty[0] = True
 
 
+def put_video(n, path):
+    import shutil
+    os.makedirs(os.path.join(DIR, "v"), exist_ok=True)
+    shutil.copyfile(path, os.path.join(DIR, "v", f"{n:04d}.mp4"))
+    _dirty[0] = True
+
+
+def has_video(n):
+    return os.path.exists(os.path.join(DIR, "v", f"{n:04d}.mp4"))
+
+
 def has_image(n):
     return os.path.exists(os.path.join(DIR, "c", f"{n:04d}.jpg"))
 
@@ -74,7 +85,7 @@ def push(git_sync, force=False):
     if not force and time.time() - _last_push[0] < 60:
         return False
     _last_push[0] = time.time()
-    git("add", "-A", "c", "data", cwd=DIR)
+    git("add", "-A", "c", "data", *(["v"] if os.path.isdir(os.path.join(DIR, "v")) else []), cwd=DIR)
     if git("commit", "-q", "-m", "taşakkurnomalar yangilandi", cwd=DIR).returncode != 0:
         _dirty[0] = False
         return False
