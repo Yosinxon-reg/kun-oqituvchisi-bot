@@ -380,6 +380,115 @@ def recheck_cap(st, r):
         r["sabab"] = f"oyiga {CAP} martalik çeklovdan oşdi ({len(before) + 1}-natija)"
 
 
+# ================================================================ dars videolari (guruhdan)
+VID_MAX = 20 * 1024 * 1024          # Bot API getFile çegarasi
+
+
+def note_video(st, m):
+    """Guruhga tuşgan har bir videoni eslab qoladi (file_id, hajm, davomiylik, albom). True -> yangi video."""
+    v = m.get("video") or m.get("animation")
+    d = m.get("document")
+    if not v and d and str(d.get("mime_type", "")).startswith("video/"):
+        v = d
+    if not v or not v.get("file_id"):
+        return False
+    g = st.setdefault("gvid", [])
+    if any(x["chat"] == m["chat"]["id"] and x["mid"] == m["message_id"] for x in g):
+        return False
+    g.append({"chat": m["chat"]["id"], "mid": m["message_id"], "mg": m.get("media_group_id"),
+              "from": (m.get("from") or {}).get("id"), "t": int(m.get("date") or 0), "fid": v["file_id"],
+              "size": int(v.get("file_size") or 0), "dur": int(v.get("duration") or 0),
+              "w": int(v.get("width") or 0), "h": int(v.get("height") or 0)})
+    st["gvid"] = g[-400:]
+    return True
+
+
+def lesson_videos(st, r):
+    """Natijaga tegişli dars videolari: şu xabar, şu albom yoki şu muallifning ±3 daqiqadagi videolari."""
+    pt = int(dt.datetime.fromisoformat(r["posted"]).timestamp())
+    out = []
+    for x in st.get("gvid", []):
+        if x["chat"] != r["chat"]:
+            continue
+        if x["mid"] == r["mid"] or (r.get("mg") and x.get("mg") == r.get("mg")) or \
+                (r.get("from") and x.get("from") == r.get("from") and abs(x["t"] - pt) <= 180):
+            out.append(x)
+    return out
+
+
+def pick_video(vs):
+    """20 MB gaça bölgan, eng uzun (lekin 4 s dan uzun) videoni tanlaydi."""
+    ok = [x for x in vs if 0 < x["size"] <= VID_MAX and x["dur"] >= 4] or [x for x in vs if 0 < x["size"] <= VID_MAX]
+    return max(ok, key=lambda x: (x["dur"], x["size"])) if ok else None
+
+
+def cut_clip(fid, out, sec=8):
+    """Videoni yuklab, örtasidan `sec` soniyalik kesim (720p, ovozsiz). True -> tayyor."""
+    f = tg("getFile", file_id=fid)
+    if not f or not TOKEN:
+        return False
+    src = out + ".src"
+    with requests.get(f"https://api.telegram.org/file/bot{TOKEN}/{f['file_path']}", stream=True, timeout=120) as rq:
+        rq.raise_for_status()
+        with open(src, "wb") as fh:
+            for ch in rq.iter_content(1 << 16):
+                fh.write(ch)
+    try:
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src],
+                                   capture_output=True, text=True).stdout.strip() or 0)
+        ss = max(0.0, dur / 2 - sec / 2) if dur > sec + 1 else 0.0
+        tmp = out[:-4] + ".tmp.mp4"
+        rc = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{ss:.2f}", "-i", src, "-t", str(sec),
+                             "-vf", "scale='min(720,iw)':-2", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp]).returncode
+        if rc == 0:
+            os.replace(tmp, out)
+            return True
+        return False
+    finally:
+        if os.path.exists(src):
+            os.remove(src)
+
+
+KESIM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kesim")
+
+
+def kesim_tick(st):
+    """Video namuna uçun: bugungi dastlabki 2 ta dars videosidan kesim olib, repoga (kesim/) joylaydi."""
+    if st.setdefault("kesim_left", 2) <= 0:
+        return False
+    today = now().date().isoformat()
+    done = st.setdefault("kesim_done", [])
+    for r in st["results"]:
+        if r["sana"] != today or r["id"] in done or r["holat"] == "bekor":
+            continue
+        vs = lesson_videos(st, r)
+        if not vs:
+            continue
+        done.append(r["id"])
+        v = pick_video(vs)
+        if not v:
+            audit(st, "kesim", f"#{r['id']}: videolar 20 MB dan katta ({len(vs)} ta)")
+            return True
+        os.makedirs(KESIM_DIR, exist_ok=True)
+        out = os.path.join(KESIM_DIR, f"{r['id']}.mp4")
+        try:
+            ok = cut_clip(v["fid"], out)
+        except Exception:
+            traceback.print_exc()
+            ok = False
+        if ok:
+            st["kesim_left"] -= 1
+            json.dump({"id": r["id"], "fan": r.get("fan"), "filial": r.get("filial"), "videolar": len(vs),
+                       "dur": v["dur"], "size": v["size"]}, open(out[:-4] + ".json", "w"), ensure_ascii=False)
+            if GIT_SYNC:
+                subprocess.run(["git", "add", KESIM_DIR], check=False)
+                subprocess.run(["git", "commit", "-q", "-m", f"kesim #{r['id']}"], capture_output=True)
+        audit(st, "kesim", f"#{r['id']}: {'saqlandi' if ok else 'bölmadi'} ({len(vs)} ta video, {v['dur']} s, {v['size'] // 1024} KB)")
+        return True
+    return False
+
+
 def ingest(st, m, notify=True, edited=False):
     """Guruh xabarini qayta işlaş. True -> holat özgardi."""
     text = m.get("text") or m.get("caption") or ""
@@ -390,9 +499,12 @@ def ingest(st, m, notify=True, edited=False):
             media = m[k].get("file_unique_id")
     if "photo" in m and m["photo"]:
         media = m["photo"][-1].get("file_unique_id")
+    noted = note_video(st, m) if not edited else False
     p = parse_post(text)
     old = next((r for r in st["results"] if r["chat"] == chat and r["mid"] == mid), None)
     if p is None:
+        if noted and not old:
+            return True
         if old and edited and old["holat"] != "bekor":    # tahrir natijani olib taşladi
             old["holat"], old["sabab"] = "bekor", "xabar tahrirlanib natija olib taşlandi"
             audit(st, "bekor", f"#{old['id']} {old['ism']}: tahrir")
@@ -428,7 +540,7 @@ def ingest(st, m, notify=True, edited=False):
          "holat": "hisob" if p["tasdiq"] else "tekshir", "sabab": p["sabab"],
          "forward": bool(m.get("forward_origin") or m.get("forward_date")),
          "paket": None, "cert": None, "cert_sent": False, "tuzatildi": False,
-         "author": author_of(m)}
+         "author": author_of(m), "mg": m.get("media_group_id"), "from": (m.get("from") or {}).get("id")}
     base = st["baseline"].get(month_of(r["sana"]))
     if base and r["sana"] <= base["as_of"]:
         r["holat"], r["sabab"] = "bekor", f"{base['as_of']} gaça boşlanğiç qoldiq içida — qayta qöşilmaydi"
@@ -2773,6 +2885,10 @@ def main():
             traceback.print_exc()
         try:
             changed |= oy_tick(st)
+        except Exception:
+            traceback.print_exc()
+        try:
+            changed |= kesim_tick(st)
         except Exception:
             traceback.print_exc()
         try:
