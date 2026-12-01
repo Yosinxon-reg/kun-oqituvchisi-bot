@@ -50,6 +50,8 @@ def timeline(izoh):
 
 def _img(name, w, op=1, extra=""):
     p = os.path.join(HERE, "parts", f"{name}.png")
+    if not os.path.exists(p):
+        return ""
     d = "data:image/png;base64," + base64.b64encode(open(p, "rb").read()).decode()
     return f'<img src="{d}" style="width:{w}px;display:block;opacity:{op};{extra}">'
 

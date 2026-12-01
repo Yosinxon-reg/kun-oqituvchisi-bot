@@ -853,9 +853,10 @@ def qayta_tick(st):
     for r in st["results"]:
         if r["sana"] != QAYTA_KUN or not r.get("cert_sent") or not r.get("cert") or r.get("vid4") or r["holat"] != "hisob":
             continue
-        if r["id"] in st.setdefault("qayta4", []):
+        qn = st.setdefault("qayta_n", {})
+        if qn.get(str(r["id"]), 0) >= 2:          # videosiz ketganlar bir marta qayta urinib köriladi
             continue
-        st["qayta4"].append(r["id"])
+        qn[str(r["id"])] = qn.get(str(r["id"]), 0) + 1
         save_state(st, f"qayta #{r['id']}")
         n, ism = r["cert"], cname(r)
         try:
