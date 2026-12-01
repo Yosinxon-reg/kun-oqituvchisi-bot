@@ -28,6 +28,7 @@ import names
 import websayt
 import izoh as izoh_mod
 import render2
+import dek
 
 TOKEN = os.environ.get("BOT_TOKEN", "")
 API = f"https://api.telegram.org/bot{TOKEN}"
@@ -422,7 +423,15 @@ def pick_video(vs):
     return max(ok, key=lambda x: (x["dur"], x["size"])) if ok else None
 
 
-def cut_clip(fid, out, sec=8):
+def _ffmpeg_exe():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+
+def cut_clip(fid, out, sec=8, dur=0):
     """Videoni yuklab, örtasidan `sec` soniyalik kesim (720p, ovozsiz). True -> tayyor."""
     f = tg("getFile", file_id=fid)
     if not f or not TOKEN:
@@ -434,13 +443,15 @@ def cut_clip(fid, out, sec=8):
             for ch in rq.iter_content(1 << 16):
                 fh.write(ch)
     try:
-        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src],
-                                   capture_output=True, text=True).stdout.strip() or 0)
+        dur = float(dur or 0)
         ss = max(0.0, dur / 2 - sec / 2) if dur > sec + 1 else 0.0
         tmp = out[:-4] + ".tmp.mp4"
-        rc = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{ss:.2f}", "-i", src, "-t", str(sec),
+        rc = subprocess.run([_ffmpeg_exe(), "-y", "-loglevel", "error", "-ss", f"{ss:.2f}", "-i", src, "-t", str(sec),
                              "-vf", "scale='min(720,iw)':-2", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
-                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp]).returncode
+                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp], capture_output=True, text=True)
+        if rc.returncode != 0:
+            print("kesim ffmpeg:", (rc.stderr or "")[-600:], flush=True)
+        rc = rc.returncode
         if rc == 0:
             os.replace(tmp, out)
             return True
@@ -455,6 +466,8 @@ KESIM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kesim")
 
 def kesim_tick(st):
     """Video namuna uçun: bugungi dastlabki 2 ta dars videosidan kesim olib, repoga (kesim/) joylaydi."""
+    if st.get("kesim_v") != 2:                    # ffprobe'siz versiya: bugungilarni qayta urinib köradi
+        st["kesim_v"], st["kesim_left"], st["kesim_done"] = 2, 2, []
     if st.setdefault("kesim_left", 2) <= 0:
         return False
     today = now().date().isoformat()
@@ -473,7 +486,7 @@ def kesim_tick(st):
         os.makedirs(KESIM_DIR, exist_ok=True)
         out = os.path.join(KESIM_DIR, f"{r['id']}.mp4")
         try:
-            ok = cut_clip(v["fid"], out)
+            ok = cut_clip(v["fid"], out, dur=v["dur"])
         except Exception:
             traceback.print_exc()
             ok = False
@@ -781,6 +794,34 @@ def build_package(st, day):
     return {"rating": r1, "counts": r2, "certs": certs, "held": hold, "order": order, "ranks": ranks}
 
 
+DEK_FROM = dt.date(2026, 12, 1)          # tasdiqlangan B3 dizayn şu kundan
+
+
+def cert_jpg(st, r, ism, n):
+    """Taşakkurnoma JPG baytlari: dekabrdan B3 (dek.py), undan oldingilari eski qolip (render2)."""
+    sana = D(r["sana"])
+    if sana < DEK_FROM:
+        img = render2.render(st.get("dizayn", "v3"), r["maktab"], ism, n, sana, r["filial"])
+        return img.getvalue() if hasattr(img, "getvalue") else img
+    k, oy = _tkey(ism), r["sana"][:7]
+    nth = 1 + len({c["n"] for c in st["certs"] if c["n"] != n and c.get("ism") and c["sana"][:7] == oy
+                   and _tkey(c["ism"]) == k and c["n"] < n})
+    rec = next((c for c in st["certs"] if c["n"] == n and c.get("ts")), None)
+    vaqt = dt.datetime.fromisoformat(rec["ts"]) if rec else now()
+    fan = names.yangi(fan_of(r))
+    if dek.fan_icons.key_of(fan) == "boshlangich":
+        fan_txt = "Boşlanğiç sinf öqituvçisi"
+    elif fan == "Fan aniqlanmagan":
+        fan_txt = "Öqituvçi"
+    else:
+        fan_txt = f"{fan} öqituvçisi"
+    return dek.render(ism, fan_txt, r["filial"], n, sana, r["maktab"], nth, vaqt)
+
+
+def site_key(st, r, ism):
+    return f"{'dek-b3' if D(r['sana']) >= DEK_FROM else st.get('dizayn')}|{ism}|{r['filial']}"
+
+
 def render_cert(st, r):
     v = st.get("dizayn", "v3")
     if not os.path.exists(os.path.join(render2.TPL, f"{v}_{r['maktab']}.png")):
@@ -1036,7 +1077,7 @@ def send_album(ch, cap, n, data, vid):
 def send_cert(st, r, n, key, sinov=False):
     try:
         ism = cname(r)
-        img = render2.render(st.get("dizayn", "v3"), r["maktab"], ism, n, D(r["sana"]), r["filial"])
+        img = cert_jpg(st, r, ism, n)
         cap = st["izoh"].format(ism=ism, filial=r["filial"], fan=r["fan"], raqam=f"{n:04d}", sana=sana_txt(D(r["sana"])))
         if r.get("tuzatildi") and r["cert_sent"]:
             cap = "✏️ TUZATILGAN TAŞAKKURNOMA\n" + cap
@@ -1058,7 +1099,7 @@ def send_cert(st, r, n, key, sinov=False):
             try:
                 if websayt.ready(GIT_SYNC):
                     websayt.put_image(n, data)
-                    st.setdefault("site_imgs", {})[str(n)] = f"{st.get('dizayn')}|{ism}|{r['filial']}"
+                    st.setdefault("site_imgs", {})[str(n)] = site_key(st, r, ism)
             except Exception:
                 traceback.print_exc()
             r["cert_sent"], r["tuzatildi"], r["cert_ism"] = True, False, ism
@@ -1360,10 +1401,9 @@ def site_tick(st, force=False):
     changed = False
     for e in entries:
         r = next(x for x in st["results"] if x["id"] == last[e["n"]]["id"])
-        want = f"{st.get('dizayn')}|{e['ism']}|{r['filial']}"
+        want = site_key(st, r, e["ism"])
         if imgs.get(str(e["n"])) != want or not websayt.has_image(e["n"]):
-            img = render2.render(st.get("dizayn", "v3"), r["maktab"], e["ism"], e["n"], D(r["sana"]), r["filial"])
-            websayt.put_image(e["n"], img.getvalue())
+            websayt.put_image(e["n"], cert_jpg(st, r, e["ism"], e["n"]))
             imgs[str(e["n"])] = want
             changed = True
     if changed:
