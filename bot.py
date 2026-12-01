@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import threading
 import sys
@@ -30,6 +31,7 @@ import izoh as izoh_mod
 import render2
 import dek
 import story
+import tabrik4
 
 TOKEN = os.environ.get("BOT_TOKEN", "")
 API = f"https://api.telegram.org/bot{TOKEN}"
@@ -821,6 +823,100 @@ def fan_text(r):
     return f"{fan} öqituvçisi"
 
 
+def tabrik_video(st, r, n, ism, data):
+    """Dekabrdan: tasdiqlangan tabrik videosi v4 (monitoring izohi, şam -> nur -> barg, yangi musiqa).
+    Video hеç qayerda saqlanmaydi — faqat Telegram orqali yuboriladi. Bölmasa — None."""
+    try:
+        izoh = ((r.get("izoh_m") or {}).get("t") or "").strip()
+        box = {}
+
+        def go():
+            box["v"] = tabrik4.render(ism, fan_text(r), r["filial"], n, data, izoh, D(r["sana"]), r["maktab"])
+        th = threading.Thread(target=go, daemon=True)
+        th.start(); th.join(960)
+        if th.is_alive() or not box.get("v"):
+            print(f"tabrik4 #{n}: tayyor bölmadi, videosiz yuboriladi", flush=True)
+            return None
+        r["vid4"] = True
+        audit(st, "video", f"#{r['id']} № {n}: tabrik videosi v4")
+        return box["v"]
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
+QAYTA_KUN = "2026-12-01"
+
+
+def qayta_tick(st):
+    """Bugun (1-dekabr) eski formatda ketgan Kun ustozlariga — yangi taşakkurnoma + v4 tabrik videosi (bittadan)."""
+    for r in st["results"]:
+        if r["sana"] != QAYTA_KUN or not r.get("cert_sent") or not r.get("cert") or r.get("vid4") or r["holat"] != "hisob":
+            continue
+        if r["id"] in st.setdefault("qayta4", []):
+            continue
+        st["qayta4"].append(r["id"])
+        save_state(st, f"qayta #{r['id']}")
+        n, ism = r["cert"], cname(r)
+        try:
+            data = cert_jpg(st, r, ism, n)
+            vid = tabrik_video(st, r, n, ism, data)
+            cap = "🎬 YANGI FORMAT · TABRIK VIDEOSI\n" + st["izoh"].format(ism=ism, filial=r["filial"], fan=r["fan"],
+                                                                         raqam=f"{n:04d}", sana=sana_txt(D(r["sana"])))
+            ok = None
+            for ch in owners(st):
+                res = send_album(ch, cap, n, data, vid) if vid else None
+                if not res:
+                    res = tg("sendDocument", chat_id=ch, caption=cap[:1024],
+                             files={"document": (f"Kun öqituvçisi {n}.jpg", data, "image/jpeg")})
+                ok = ok or res
+            audit(st, "qayta", f"#{r['id']} № {n}: yangi format {'yuborildi' if ok else 'XATO'}{'' if vid else ' (videosiz)'}")
+        except Exception:
+            traceback.print_exc()
+            audit(st, "qayta", f"#{r['id']}: xato")
+        return True
+    return False
+
+
+_clean_t = [0.0]
+
+
+def outbox_clean(st):
+    """Şaxsiy outbox: yuborib bölingan fayllar (rasm, video, izoh) repodan öçiriladi — xotira tölmaydi.
+    Bir martalik: dars lavhalari (kesim/) ham öçiriladi."""
+    if not GIT_SYNC or time.time() - _clean_t[0] < 1800:
+        return False
+    _clean_t[0] = time.time()
+    rm = []
+    kd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kesim")
+    if os.path.isdir(kd):
+        rm.append(kd)
+    sh = os.path.join(OUTBOX, "shaxsiy")
+    sent = st.get("outbox_sent", [])
+    if os.path.isdir(sh):
+        for fn in sorted(os.listdir(sh)):
+            low = fn.lower()
+            if not low.endswith((".jpg", ".jpeg", ".png", ".pdf", ".mp4")) or low.endswith("_alb.mp4"):
+                continue
+            done = any(k.startswith(f"shaxsiy|{fn}|") or k.startswith(f"shaxsiy|alb|{fn}|") for k in sent)
+            if not done:
+                continue
+            base = os.path.join(sh, fn.rsplit(".", 1)[0])
+            rm += [x for x in (os.path.join(sh, fn), base + ".txt", base + ".mp4" if low.endswith("_alb.jpg") else None)
+                   if x and os.path.exists(x)]
+    if not rm:
+        return False
+    subprocess.run(["git", "rm", "-r", "-q", "--"] + rm, capture_output=True)
+    for x in rm:
+        if os.path.isdir(x):
+            shutil.rmtree(x, ignore_errors=True)
+        elif os.path.exists(x):
+            os.remove(x)
+    subprocess.run(["git", "commit", "-q", "-m", f"outbox tozalandi ({len(rm)} ta)"], capture_output=True)
+    audit(st, "tozalash", f"{len(rm)} ta yuborilgan fayl repodan öçirildi")
+    return True
+
+
 def story_video(st, r, n, ism, data):
     """Dekabrdan: tasdiqlangan story video (9:16). Dars lavhasi guruhdagi videodan kesiladi. Bölmasa — None."""
     import tempfile
@@ -1082,7 +1178,7 @@ def make_video(st, r, n, ism, data):
     if not VIDEO_ON:
         return None
     if D(r["sana"]) >= DEK_FROM:
-        return story_video(st, r, n, ism, data)
+        return tabrik_video(st, r, n, ism, data)
     try:
         import video
         if not websayt.ready(GIT_SYNC):
@@ -2967,6 +3063,14 @@ def main():
             traceback.print_exc()
         try:
             changed |= oy_tick(st)
+        except Exception:
+            traceback.print_exc()
+        try:
+            changed |= qayta_tick(st)
+        except Exception:
+            traceback.print_exc()
+        try:
+            changed |= outbox_clean(st)
         except Exception:
             traceback.print_exc()
 
