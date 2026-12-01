@@ -29,6 +29,7 @@ import websayt
 import izoh as izoh_mod
 import render2
 import dek
+import story
 
 TOKEN = os.environ.get("BOT_TOKEN", "")
 API = f"https://api.telegram.org/bot{TOKEN}"
@@ -808,14 +809,53 @@ def cert_jpg(st, r, ism, n):
                    and _tkey(c["ism"]) == k and c["n"] < n})
     rec = next((c for c in st["certs"] if c["n"] == n and c.get("ts")), None)
     vaqt = dt.datetime.fromisoformat(rec["ts"]) if rec else now()
+    return dek.render(ism, fan_text(r), r["filial"], n, sana, r["maktab"], nth, vaqt)
+
+
+def fan_text(r):
     fan = names.yangi(fan_of(r))
     if dek.fan_icons.key_of(fan) == "boshlangich":
-        fan_txt = "Boşlanğiç sinf öqituvçisi"
-    elif fan == "Fan aniqlanmagan":
-        fan_txt = "Öqituvçi"
-    else:
-        fan_txt = f"{fan} öqituvçisi"
-    return dek.render(ism, fan_txt, r["filial"], n, sana, r["maktab"], nth, vaqt)
+        return "Boşlanğiç sinf öqituvçisi"
+    if fan == "Fan aniqlanmagan":
+        return "Öqituvçi"
+    return f"{fan} öqituvçisi"
+
+
+def story_video(st, r, n, ism, data):
+    """Dekabrdan: tasdiqlangan story video (9:16). Dars lavhasi guruhdagi videodan kesiladi. Bölmasa — None."""
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="lavha_")
+    clip = None
+    try:
+        v = pick_video(lesson_videos(st, r))
+        if v:
+            try:
+                c = os.path.join(tmp, "c.mp4")
+                if cut_clip(v["fid"], c, sec=8, dur=v["dur"]):
+                    clip = c
+            except Exception:
+                traceback.print_exc()
+        sana = D(r["sana"])
+        natija = (r.get("natija") or "").replace("“", "«").replace("”", "»").replace('"', "")
+        dars = re.sub(r"\s+", " ", (r.get("dars") or "")).strip()
+        box = {}
+
+        def go():
+            box["v"] = story.render(ism, fan_text(r), r["filial"], n, data, clip, dars, natija,
+                                    OY[sana.month - 1].upper(), sana.year, r["maktab"])
+        th = threading.Thread(target=go, daemon=True)
+        th.start(); th.join(600)
+        if th.is_alive():
+            print(f"story #{n}: vaqt tugadi, videosiz yuboriladi", flush=True)
+            return None
+        audit(st, "video", f"#{r['id']} № {n}: story video ({'dars lavhasi bilan' if clip else 'lavhasiz'})")
+        return box.get("v")
+    except Exception:
+        traceback.print_exc()
+        return None
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def site_key(st, r, ism):
@@ -1041,6 +1081,8 @@ def make_video(st, r, n, ism, data):
     """Taşakkurnoma tabrik videosi (saytdagi bilan bir xil). Bölmasa — None."""
     if not VIDEO_ON:
         return None
+    if D(r["sana"]) >= DEK_FROM:
+        return story_video(st, r, n, ism, data)
     try:
         import video
         if not websayt.ready(GIT_SYNC):
@@ -2927,10 +2969,7 @@ def main():
             changed |= oy_tick(st)
         except Exception:
             traceback.print_exc()
-        try:
-            changed |= kesim_tick(st)
-        except Exception:
-            traceback.print_exc()
+
         try:
             changed |= site_tick(st)
         except Exception:
