@@ -1,0 +1,19 @@
+📢 YANGILIK: «Kun öqituvçisi» eʼlonlari endi heşteg bilan!
+
+Har bir eʼlonda filial va fan heştegi turadi. Endi bir bosişda kerakli eʼlonlarni topasiz:
+🔹 #Samarqand — filialning barça Kun ustozlari
+🔹 #Matematika — fan böyiça barça Kun ustozlari
+
+✍️ Qanday yoziladi:
+1️⃣ Tahrir guruhida /u va ustoz ismini yozing (masalan: /u naimov)
+2️⃣ «📋 Nusxa olish» tugmasini bosing — bot heştegli tayyor shablonni beradi
+3️⃣ Kun ustozi guruhiga joylang, «Dars» va izohni qöşing
+
+📌 Namuna:
+Filial: Buxoro #Buxoro
+Informatika ustozi: Naimov Davlatşoh #Informatika_IT
+
+✅ Heşteglar yangi alifboda, filial va fan nomlari röyxatdan avtomatik olinadi — qölda yozişga hojat yöq.
+✅ Heştegsiz eʼlonlar ham avvalgiday hisoblanadi.
+
+Barça filial va fan heşteglari — rasmda 👆
