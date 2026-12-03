@@ -284,10 +284,42 @@ def name_key(name):
     return re.sub(r"[^a-z]", "", _norm(name))
 
 
+HESH_RE = re.compile(r"(?<![\w#])#\w+")
+HESH_FAN = {"Informatika": "Informatika_IT"}
+
+
+def heshteg(s):
+    """Yangi alifboda hesteg: böşliq -> «_», ʼ va boşqa belgilar olib taşlanadi."""
+    s = re.sub(r"[ʼ'’‘`]", "", names.yangi((s or "").strip()))
+    s = re.sub(r"\W+", "_", s).strip("_")
+    return "#" + s if s else ""
+
+
+def fan_nomi(fan):
+    f = names.yangi((fan or "").strip())
+    if _norm(f).startswith(("boshlan", "boslan")):
+        return "Boşlanğiç"
+    return f
+
+
+def fan_heshteg(fan):
+    f = fan_nomi(fan)
+    if not f or f == "Fan aniqlanmagan":
+        return ""
+    return "#" + HESH_FAN[f] if f in HESH_FAN else heshteg(f)
+
+
+def hesh_qator(r):
+    """Izoh oxiriga: #Filial #Fan."""
+    t = " ".join(x for x in (heshteg(r.get("filial")), fan_heshteg(fan_of(r))) if x)
+    return ("\n\n" + t) if t else ""
+
+
 def parse_post(text):
     """-> None (natija posti emas) yoki dict(ism, filial, maktab, fan, dars, tasdiq, sabab)"""
     if not text:
         return None
+    text = HESH_RE.sub("", text)                          # «Filial: Samarqand #Samarqand» -> «Filial: Samarqand»
     low = _norm(text)
     if "nominatsiya" in low or "joriy natijalari" in low or "kunlik umumiy natijalar" in low or "rekord" in low:
         return None                                       # natija/eʼlon postlari — manba emas
@@ -848,6 +880,24 @@ def tabrik_video(st, r, n, ism, data):
 QAYTA_KUN = "2026-12-01"
 
 
+def dek_reset(st):
+    """Bir martalik: dekabr reytingi noldan. Noyabr yakuniy foizlari oylik tarixga (Top-10 rekordlar) yoziladi,
+    oldingi oy örinlari tozalanadi — «özgarişlar» dekabr içida hisoblanadi."""
+    if st.get("dek_reset"):
+        return False
+    order, ranks, frac, cnt, xod = ranking(st, "2026-11")
+    have = {(h[0], h[2]) for h in st["monthly_hist"]}
+    for f in FILIALLAR:
+        if (f, "2026-11") not in have:
+            st["monthly_hist"].append([f, round(float(frac[f]) * 100, 1), "2026-11", "2026–2027"])
+    st["ranks"], st["order"] = {}, []
+    st["dek_reset"] = now().isoformat(timespec="seconds")
+    audit(st, "reyting", "Dekabr reytingi noldan boşlandi; noyabr yakunlari oylik tarixga yozildi: " +
+          ", ".join(f"{f} {round(float(frac[f]) * 100, 1)}%" for f in order))
+    save_state(st, "dekabr reytingi noldan")
+    return True
+
+
 def qayta_tick(st):
     """Bugun (1-dekabr) eski formatda ketgan Kun ustozlariga — yangi taşakkurnoma + v4 tabrik videosi (bittadan)."""
     for r in st["results"]:
@@ -863,7 +913,7 @@ def qayta_tick(st):
             data = cert_jpg(st, r, ism, n)
             vid = tabrik_video(st, r, n, ism, data)
             cap = "🎬 YANGI FORMAT · TABRIK VIDEOSI\n" + st["izoh"].format(ism=ism, filial=r["filial"], fan=r["fan"],
-                                                                         raqam=f"{n:04d}", sana=sana_txt(D(r["sana"])))
+                                                                         raqam=f"{n:04d}", sana=sana_txt(D(r["sana"]))) + hesh_qator(r)
             ok = None
             for ch in owners(st):
                 res = send_album(ch, cap, n, data, vid) if vid else None
@@ -1217,7 +1267,7 @@ def send_cert(st, r, n, key, sinov=False):
     try:
         ism = cname(r)
         img = cert_jpg(st, r, ism, n)
-        cap = st["izoh"].format(ism=ism, filial=r["filial"], fan=r["fan"], raqam=f"{n:04d}", sana=sana_txt(D(r["sana"])))
+        cap = st["izoh"].format(ism=ism, filial=r["filial"], fan=r["fan"], raqam=f"{n:04d}", sana=sana_txt(D(r["sana"]))) + hesh_qator(r)
         if r.get("tuzatildi") and r["cert_sent"]:
             cap = "✏️ TUZATILGAN TAŞAKKURNOMA\n" + cap
         if sinov:
@@ -2104,9 +2154,10 @@ def fan_txt(e):
 
 def shablon(e):
     import html as _h
+    hf, hn = heshteg(e["filial"]), fan_heshteg(e.get("fan"))
     t = (f"Sana: {now().strftime('%d.%m.%Y')}\n"
-         f"Filial: {e['filial']}\n"
-         f"{fan_txt(e)}: {names.yangi(e['ism'])}\n"
+         f"Filial: {e['filial']} {hf}".rstrip() + "\n" +
+         f"{fan_txt(e)}: {names.yangi(e['ism'])} {hn}".rstrip() + "\n"
          f"Dars: \n"
          f"Natija: 25 ball — “Kun öqituvçisi”")
     return t, "<code>" + _h.escape(t) + "</code>"
@@ -2995,6 +3046,7 @@ def main():
     print("bot ishga tushdi", flush=True)
     resend_certs(st)
     apply_fixes(st)
+    dek_reset(st)
     start = time.time()
     deadline = run_deadline(start, RUN_SECONDS)
     if deadline:
