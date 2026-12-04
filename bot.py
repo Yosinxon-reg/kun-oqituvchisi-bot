@@ -315,11 +315,34 @@ def hesh_qator(r):
     return ("\n\n" + t) if t else ""
 
 
+def hesh_tozala(text):
+    """Heşteglarni olib taşlaydi. Qiymat faqat heştegdan iborat bölsa («Filial: #Turkiston») — heşteg sözi qoladi.
+    -> (matn, heştegdagi fan nomi yoki "")."""
+    fils = {_norm(f) for f in FILIALLAR}
+    fan = ""
+    out = []
+    for ln in text.split("\n"):
+        for t in HESH_RE.findall(ln):
+            w = t[1:].replace("_", " ")
+            if _norm(w) not in fils and not fan:
+                fan = w
+        if ":" in ln:
+            k, v = ln.split(":", 1)
+            v2 = HESH_RE.sub("", v)
+            if not v2.strip():
+                v2 = " " + HESH_RE.sub(lambda m: m.group(0)[1:].replace("_", " "), v).strip()
+            ln = k + ":" + v2
+        else:
+            ln = HESH_RE.sub("", ln)
+        out.append(ln)
+    return "\n".join(out), fan
+
+
 def parse_post(text):
     """-> None (natija posti emas) yoki dict(ism, filial, maktab, fan, dars, tasdiq, sabab)"""
     if not text:
         return None
-    text = HESH_RE.sub("", text)                          # «Filial: Samarqand #Samarqand» -> «Filial: Samarqand»
+    text, hesh_fan = hesh_tozala(text)                    # «Filial: Samarqand #Samarqand» -> «Filial: Samarqand»
     low = _norm(text)
     if "nominatsiya" in low or "joriy natijalari" in low or "kunlik umumiy natijalar" in low or "rekord" in low:
         return None                                       # natija/eʼlon postlari — manba emas
@@ -332,6 +355,11 @@ def parse_post(text):
     ism, fan = None, ""
     if "ustoz" in f:
         ism, fan = split_name(f["ustoz"])
+    elif "ustozi" in f:                                    # «ustozi: Karimova Rözigul #Tikuvçilik»
+        ism, fan = split_name(f["ustozi"])
+        if not fan and hesh_fan:
+            fan = hesh_fan.lower()
+            fan = fan + (" sinf" if _norm(fan).startswith(("boshlan", "boslan")) else "") + " öqituvçisi"
     else:
         for k, v in fields:
             if _norm(k).endswith(("oqituvcisi", "oqituvchisi")):
