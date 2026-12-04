@@ -1834,6 +1834,22 @@ def takror_check(st, r):
 
 
 def apply_fixes(st):
+    key = "hesh-fix|2026-12-04"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        for r in st["results"]:
+            if r["chat"] == st["group"] and r["mid"] in (6491, 6495) and r["sana"] == "2026-12-04":
+                p = parse_post(r.get("matn") or "")
+                if p and p.get("filial"):
+                    r["filial"], r["maktab"] = p["filial"], p.get("maktab") or r.get("maktab")
+        done = reparse_fix(st, "2026-12-04", [6491, 6495])
+        save_state(st, key + " tayyor")
+        if done:
+            say(st, "✏️ Heşteg bilan yozilgan 2 ta eʼlon endi töğri öqildi, taşakkurnoma va video yuborildi:\n" + "\n".join(done))
+            st["packages"].pop("2026-12-04|yakuniy", None)
+            say(st, "♻️ 4-dekabr kunlik natijalari YANGILANDI (keyin qöşilgan 2 ta natija bilan):")
+            send_package(st, dt.date(2026, 12, 4))
     key = "fan-ustozi|2026-11-26"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
