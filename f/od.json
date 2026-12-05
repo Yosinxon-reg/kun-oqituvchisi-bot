@@ -1,0 +1,52 @@
+{
+ "od": [
+  {
+   "n": 1,
+   "ism": "Jalilova Dilrabo Tahirovna",
+   "orin": 1,
+   "ball": 98,
+   "mavzu": "3 xonali sonlarni qöşiş va ayiriş",
+   "sinf": "2-A",
+   "fan_dars": "matematika",
+   "raqam": "OD-001",
+   "filial": "Tinçlik",
+   "fan": "Boşlanğiç sinf öqituvçisi",
+   "nom": "Eng yaxşi oçiq dars",
+   "sana": "2026-11-24",
+   "berilgan": "2026-12-05",
+   "img": "f/od/OD-001.jpg?v=1"
+  },
+  {
+   "n": 2,
+   "ism": "Töyçiyeva Nigora Abdumajidovna",
+   "orin": 2,
+   "ball": 97,
+   "mavzu": "Что мы знаем о космосе",
+   "sinf": "3-F",
+   "fan_dars": "естествознание",
+   "raqam": "OD-002",
+   "filial": "Tinçlik",
+   "fan": "Boşlanğiç sinf öqituvçisi",
+   "nom": "Eng yaxşi oçiq dars",
+   "sana": "2026-11-24",
+   "berilgan": "2026-12-05",
+   "img": "f/od/OD-002.jpg?v=1"
+  },
+  {
+   "n": 3,
+   "ism": "Abduraxmanova Gulçexra Askarovna",
+   "orin": 3,
+   "ball": 96,
+   "mavzu": "Сложение и вычитание трёхзначных чисел",
+   "sinf": "2-D",
+   "fan_dars": "математика",
+   "raqam": "OD-003",
+   "filial": "Tinçlik",
+   "fan": "Boşlanğiç sinf öqituvçisi",
+   "nom": "Eng yaxşi oçiq dars",
+   "sana": "2026-11-24",
+   "berilgan": "2026-12-05",
+   "img": "f/od/OD-003.jpg?v=1"
+  }
+ ]
+}
