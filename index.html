@@ -136,6 +136,13 @@ footer{text-align:center;color:var(--mut);font:500 12px/1.6 Montserrat;padding:4
 #vid .vb{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
 #vid .vb .btn{padding:0 20px}
 @media (min-width:720px){.hero h1{font-size:44px}.cname{font-size:40px}}
+
+.odsec{margin:6px 0 22px;padding:18px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #E3E8F4}
+.odh{font:700 16px/1.3 Montserrat,sans-serif;color:#1B2340;margin-bottom:14px}.odh small{display:block;font-weight:500;font-size:12px;color:#7A84A8;margin-top:4px}
+.odgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.odc{display:block;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;background:#F7F9FD;box-shadow:0 0 0 1px #E3E8F4}
+.odc img{width:100%;display:block}.odt{font:700 13px/1 Montserrat,sans-serif;color:#B98A00;padding:12px 12px 6px}
+.odn{font:700 14px/1.3 Montserrat,sans-serif;color:#1B2340;padding:0 12px}.ods{font:500 12px/1.4 Montserrat,sans-serif;color:#5A6385;padding:4px 12px 12px}
 </style>
 </head>
 <body>
@@ -237,11 +244,12 @@ function celebrate(full){
 }
 
 /* ---------------- maʼlumot ---------------- */
-let DATA = [], PIN = [];
+let DATA = [], PIN = [], OD = [];
 async function load(){
   const r = await fetch("data/certs.json?t=" + Date.now(), {cache: "no-store"});
   DATA = (await r.json()).certs || [];
   try { PIN = (await (await fetch("f/pinned.json?t=" + Date.now(), {cache: "no-store"})).json()).pinned || []; } catch(e){ PIN = []; }
+  try { OD = (await (await fetch("f/od.json?t=" + Date.now(), {cache: "no-store"})).json()).od || []; } catch(e){ OD = []; }
   izohlar();
 }
 
@@ -294,7 +302,7 @@ function gallery(){
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6488" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Ism, fan, filial yoki raqam" autocomplete="off"></label>
       <div class="chips" id="chips"><button class="chip on" data-f="">Hammasi</button>${fils.map(f => `<button class="chip" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></div>
-    ${PIN.map(pinCard).join("")}<div id="list"></div>`;
+    ${PIN.map(pinCard).join("")}${odSection()}<div id="list"></div>`;
   let fsel = "";
   const draw = () => {
     const q = norm($("#q").value.trim());
@@ -334,6 +342,33 @@ function pinnedPage(p){
     <div class="note"><div class="who"><img src="assets/registon-white.svg" alt=""><div>Registon monitoring bölimi<small>${sana(p.sana)}</small></div></div>
       <p>${esc(p.matn)}</p></div>
     <div class="btns"><a class="btn pri wide" href="${esc(p.img)}" download="${esc(p.id)}.jpg">⬇️ Taşakkurnomani yuklab oliş</a></div>
+    <div class="qrsec"><div class="burst"></div>${STAR}<div class="qr" id="qr"></div>
+      <h3>Ushbu taşakkurnomaning QR kodi</h3><p>Skanerlang — taşakkurnoma şu sahifada oçiladi</p></div></div>`;
+  drawQR($("#qr"), url);
+  setTimeout(() => celebrate(false), 300);
+}
+
+/* ---------------- «Eng yaxşi oçiq dars» nominatsiyasi (Kun ustozi reytingidan alohida) ---------------- */
+const MEDAL = {1: "🥇", 2: "🥈", 3: "🥉"};
+function odSection(){
+  if (!OD.length) return "";
+  return `<div class="odsec"><div class="odh">🎓 Nominatsiya: «Eng yaxşi oçiq dars» <small>Kun ustozi reytingiga qöşilmaydi</small></div>
+    <div class="odgrid">${[...OD].sort((a, b) => a.orin - b.orin || a.n - b.n).map(o => `<a class="odc" href="?od=${o.n}">
+      <img src="${esc(o.img)}" alt="${esc(o.ism)}"><div class="odt">${MEDAL[o.orin] || ""} ${o.orin}-örin · ${o.ball} ball</div>
+      <div class="odn">${esc(o.ism)}</div><div class="ods">${esc(o.filial)} filiali · № ${esc(o.raqam)}</div></a>`).join("")}</div></div>`;
+}
+function odPage(o){
+  document.title = `${o.ism} — Eng yaxşi oçiq dars`;
+  const url = `${SITE}?od=${o.n}`;
+  $("#hero").innerHTML = `<a class="back" href="./">← Barça taşakkurnomalar</a>`;
+  $("#main").innerHTML = `<div class="cert reveal">
+    <div class="badge">✅ Haqiqiy taşakkurnoma · Registon</div>
+    <div class="cname">${esc(o.ism)}</div>
+    <div class="cmeta"><b>${MEDAL[o.orin] || ""} «${esc(o.nom)}» · ${o.orin}-örin · ${o.ball} ball</b><br>${esc(o.fan)} · ${esc(o.filial)} filiali · № ${esc(o.raqam)}</div>
+    <div class="shot"><img src="${esc(o.img)}" alt=""></div>
+    <div class="note"><div class="who"><img src="assets/registon-white.svg" alt=""><div>Registon monitoring bölimi<small>Oçiq dars: ${sana(o.sana)}</small></div></div>
+      <p>Ota-onalar uçun uyuştirilgan oçiq dars · ${esc(o.sinf)} sinf, ${esc(o.fan_dars)}.<br>Mavzu: «${esc(o.mavzu)}».<br>Natija: ${o.ball} ball — ${o.orin}-örin.</p></div>
+    <div class="btns"><a class="btn pri wide" href="${esc(o.img)}" download="${esc(o.raqam)}.jpg">⬇️ Taşakkurnomani yuklab oliş</a></div>
     <div class="qrsec"><div class="burst"></div>${STAR}<div class="qr" id="qr"></div>
       <h3>Ushbu taşakkurnomaning QR kodi</h3><p>Skanerlang — taşakkurnoma şu sahifada oçiladi</p></div></div>`;
   drawQR($("#qr"), url);
@@ -668,8 +703,9 @@ async function makeVideo(c){
 $("#mute").onclick = () => { if (!audio) return; audio.muted = !audio.muted; $("#mute").textContent = audio.muted ? "🔇" : "🔊"; };
 (async () => {
   try { await load(); } catch(e){ $("#main").innerHTML = `<div class="empty">Maʼlumotni yuklab bölmadi. Internetni tekşirib, qayta oçing.</div>`; return; }
-  const qs = new URLSearchParams(location.search), n = parseInt(qs.get("n"), 10), pid = qs.get("p");
-  if (pid && PIN.find(p => p.id === pid)) pinnedPage(PIN.find(p => p.id === pid));
+  const qs = new URLSearchParams(location.search), n = parseInt(qs.get("n"), 10), pid = qs.get("p"), odn = parseInt(qs.get("od"), 10);
+  if (odn && OD.find(o => o.n === odn)) odPage(OD.find(o => o.n === odn));
+  else if (pid && PIN.find(p => p.id === pid)) pinnedPage(PIN.find(p => p.id === pid));
   else if (n) single(n); else gallery();
 })();
 </script>
