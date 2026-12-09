@@ -143,6 +143,11 @@ footer{text-align:center;color:var(--mut);font:500 12px/1.6 Montserrat;padding:4
 .odc{display:block;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;background:#F7F9FD;box-shadow:0 0 0 1px #E3E8F4}
 .odc img{width:100%;display:block}.odt{font:700 13px/1 Montserrat,sans-serif;color:#B98A00;padding:12px 12px 6px}
 .odn{font:700 14px/1.3 Montserrat,sans-serif;color:#1B2340;padding:0 12px}.ods{font:500 12px/1.4 Montserrat,sans-serif;color:#5A6385;padding:4px 12px 12px}
+
+.otsec{box-shadow:0 0 0 1.5px #BFE2D6}.otsec .odh{color:#0B3B31}.otsec .odt{color:#0D6D59}.otsec .odc{background:#F5FAF8;box-shadow:0 0 0 1px #DCEDE6}
+.otf{font:700 13px/1 Montserrat,sans-serif;color:#0D6D59;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 10px}
+.otpage .badge{background:#E3F1EB;color:#0D6D59}
+body.green{--blue:#0D6D59;--dark:#0B3B31;--line:#DCEDE6;--bg:#F3F8F6}
 </style>
 </head>
 <body>
@@ -244,12 +249,13 @@ function celebrate(full){
 }
 
 /* ---------------- maʼlumot ---------------- */
-let DATA = [], PIN = [], OD = [];
+let DATA = [], PIN = [], OD = [], OT = [];
 async function load(){
   const r = await fetch("data/certs.json?t=" + Date.now(), {cache: "no-store"});
   DATA = (await r.json()).certs || [];
   try { PIN = (await (await fetch("f/pinned.json?t=" + Date.now(), {cache: "no-store"})).json()).pinned || []; } catch(e){ PIN = []; }
   try { OD = (await (await fetch("f/od.json?t=" + Date.now(), {cache: "no-store"})).json()).od || []; } catch(e){ OD = []; }
+  try { OT = (await (await fetch("f/ot.json?t=" + Date.now(), {cache: "no-store"})).json()).ot || []; } catch(e){ OT = []; }
   izohlar();
 }
 
@@ -302,7 +308,7 @@ function gallery(){
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6488" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Ism, fan, filial yoki raqam" autocomplete="off"></label>
       <div class="chips" id="chips"><button class="chip on" data-f="">Hammasi</button>${fils.map(f => `<button class="chip" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></div>
-    ${PIN.map(pinCard).join("")}${odSection()}<div id="list"></div>`;
+    ${PIN.map(pinCard).join("")}${odSection()}${otSection()}<div id="list"></div>`;
   let fsel = "";
   const draw = () => {
     const q = norm($("#q").value.trim());
@@ -368,6 +374,35 @@ function odPage(o){
     <div class="shot"><img src="${esc(o.img)}" alt=""></div>
     <div class="note"><div class="who"><img src="assets/registon-white.svg" alt=""><div>Registon monitoring bölimi<small>Oçiq dars: ${sana(o.sana)}</small></div></div>
       <p>Ota-onalar uçun uyuştirilgan oçiq dars · ${esc(o.sinf)} sinf, ${esc(o.fan_dars)}.<br>Mavzu: «${esc(o.mavzu)}».<br>Natija: ${o.ball} ball — ${o.orin}-örin.</p></div>
+    <div class="btns"><a class="btn pri wide" href="${esc(o.img)}" download="${esc(o.raqam)}.jpg">⬇️ Taşakkurnomani yuklab oliş</a></div>
+    <div class="qrsec"><div class="burst"></div>${STAR}<div class="qr" id="qr"></div>
+      <h3>Ushbu taşakkurnomaning QR kodi</h3><p>Skanerlang — taşakkurnoma şu sahifada oçiladi</p></div></div>`;
+  drawQR($("#qr"), url);
+  setTimeout(() => celebrate(false), 300);
+}
+
+/* ---------------- «Oy tarbiyaçisi» — Registon PRE-school (Kun ustozi reytingidan alohida) ---------------- */
+function otSection(){
+  if (!OT.length) return "";
+  const fils = [...new Set(OT.map(o => o.filial))];
+  return `<div class="odsec otsec"><div class="odh">🌱 Nominatsiya: «Oy tarbiyaçisi» · Registon PRE-school <small>${esc(OT[0].oy || "")} · Kun ustozi reytingiga qöşilmaydi</small></div>
+    ${fils.map(f => `<div class="otf">${esc(f)}</div><div class="odgrid">${OT.filter(o => o.filial === f).sort((a, b) => a.orin - b.orin).map(o => `<a class="odc" href="?ot=${o.n}">
+      <img src="${esc(o.img)}" alt="${esc(o.ism)}"><div class="odt">${MEDAL[o.orin] || ""} ${o.orin}-örin</div>
+      <div class="odn">${esc(o.ism)}</div><div class="ods">${esc(o.filial)} · № ${esc(o.raqam)}</div></a>`).join("")}</div>`).join("")}</div>`;
+}
+function otPage(o){
+  document.title = `${o.ism} — Oy tarbiyaçisi`;
+  document.body.classList.add("green");
+  const t1 = document.querySelector("header .t1"); if (t1) t1.textContent = "REGISTON PRE-SCHOOL";
+  const url = `${SITE}?ot=${o.n}`;
+  $("#hero").innerHTML = `<a class="back" href="./">← Barça taşakkurnomalar</a>`;
+  $("#main").innerHTML = `<div class="cert reveal otpage">
+    <div class="badge">✅ Haqiqiy taşakkurnoma · Registon PRE-school</div>
+    <div class="cname">${esc(o.ism)}</div>
+    <div class="cmeta"><b>${MEDAL[o.orin] || ""} «Oy tarbiyaçisi» · ${o.orin}-örin</b><br>Tarbiyaçi · ${esc(o.filial)} · ${esc(o.oy)} · № ${esc(o.raqam)}</div>
+    <div class="shot"><img src="${esc(o.img)}" alt=""></div>
+    <div class="note"><div class="who"><img src="assets/registon-white.svg" alt=""><div>Registon monitoring bölimi<small>${esc(o.oy)}</small></div></div>
+      <p>«Oy tarbiyaçisi» nominatsiyasida ${o.orin}-örin. Bolajonlarga bergan mehringiz va sabringiz uçun çin qalbdan rahmat!</p></div>
     <div class="btns"><a class="btn pri wide" href="${esc(o.img)}" download="${esc(o.raqam)}.jpg">⬇️ Taşakkurnomani yuklab oliş</a></div>
     <div class="qrsec"><div class="burst"></div>${STAR}<div class="qr" id="qr"></div>
       <h3>Ushbu taşakkurnomaning QR kodi</h3><p>Skanerlang — taşakkurnoma şu sahifada oçiladi</p></div></div>`;
@@ -704,7 +739,9 @@ $("#mute").onclick = () => { if (!audio) return; audio.muted = !audio.muted; $("
 (async () => {
   try { await load(); } catch(e){ $("#main").innerHTML = `<div class="empty">Maʼlumotni yuklab bölmadi. Internetni tekşirib, qayta oçing.</div>`; return; }
   const qs = new URLSearchParams(location.search), n = parseInt(qs.get("n"), 10), pid = qs.get("p"), odn = parseInt(qs.get("od"), 10);
-  if (odn && OD.find(o => o.n === odn)) odPage(OD.find(o => o.n === odn));
+  const otn = parseInt(qs.get("ot"), 10);
+  if (otn && OT.find(o => o.n === otn)) otPage(OT.find(o => o.n === otn));
+  else if (odn && OD.find(o => o.n === odn)) odPage(OD.find(o => o.n === odn));
   else if (pid && PIN.find(p => p.id === pid)) pinnedPage(PIN.find(p => p.id === pid));
   else if (n) single(n); else gallery();
 })();
