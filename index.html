@@ -385,10 +385,10 @@ function odPage(o){
 function otSection(){
   if (!OT.length) return "";
   const fils = [...new Set(OT.map(o => o.filial))];
-  return `<div class="odsec otsec"><div class="odh">🌱 Nominatsiya: «Oy tarbiyaçisi» · Registon PRE-school <small>${esc(OT[0].oy || "")} · Kun ustozi reytingiga qöşilmaydi</small></div>
+  return `<div class="odsec otsec"><div class="odh">🌱 Nominatsiya: «Oy tarbiyaçisi» · Registon PRE-school <small>Kun ustozi reytingiga qöşilmaydi</small></div>
     ${fils.map(f => `<div class="otf">${esc(f)}</div><div class="odgrid">${OT.filter(o => o.filial === f).sort((a, b) => a.orin - b.orin).map(o => `<a class="odc" href="?ot=${o.n}">
       <img src="${esc(o.img)}" alt="${esc(o.ism)}"><div class="odt">${MEDAL[o.orin] || ""} ${o.orin}-örin</div>
-      <div class="odn">${esc(o.ism)}</div><div class="ods">${esc(o.filial)} · № ${esc(o.raqam)}</div></a>`).join("")}</div>`).join("")}</div>`;
+      <div class="odn">${esc(o.ism)}</div><div class="ods">${esc(o.oy)} · № ${esc(o.raqam)}</div></a>`).join("")}</div>`).join("")}</div>`;
 }
 function otPage(o){
   document.title = `${o.ism} — Oy tarbiyaçisi`;
