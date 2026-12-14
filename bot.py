@@ -1833,7 +1833,49 @@ def takror_check(st, r):
     return True
 
 
+TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijalar (taşakkurnomalari yuborilgan)
+    ("Ğafforova Durdona Zokirjon qizi", "Tinçlik", "Ingliz tili"),
+    ("Miliqulova Feruzaoy Muzaffar qizi", "Yunusobod", "Rus tili"),
+    ("Axmedova Dildora", "Samarqand", "Boşlanğiç taʼlim"),
+    ("Soliyeva Zarnigor Baxtiyarovna", "Farğona", "Boşlanğiç taʼlim"),
+    ("Abduraxmonova Nargiza Xalimovna", "Samarqand", "Informatika"),
+    ("Sattorova Feruza Abdugafurovna", "Tinçlik", "Boşlanğiç taʼlim"),
+    ("Suvonova Oydin Mardiyevna", "Samarqand", "Rus tili"),
+    ("Haqberdiyeva Feruza Muhammadovna", "Buxoro", "Boşlanğiç taʼlim"),
+    ("Vaxidova Gulnoza", "Samarqand", "Ona tili"),
+]
+
+
 def apply_fixes(st):
+    key = "tiklash|2026-12-14"
+    if key not in st["fixes_done"]:
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso = "2026-12-14"
+        st["archive_day"].pop(iso, None)
+        bor = {name_key(r.get("ism_r") or r["ism"]) for r in st["results"] if r["sana"] == iso and r["holat"] == "hisob"}
+        bor |= {name_key(r["ism"]) for r in st["results"] if r["sana"] == iso and r["holat"] == "hisob"}
+        qoshildi = []
+        for k, (ism, fil, fan) in enumerate(TIKLASH_1214):
+            if name_key(ism) in bor:
+                continue
+            fl = find_filial(fil)
+            st["rid"] += 1
+            r = {"id": st["rid"], "chat": st.get("group"), "mid": -st["rid"], "link": "", "media": None,
+                 "posted": f"{iso}T10:{30 + k:02d}:00+05:00", "sana": iso, "ism": ism, "ism_n": name_key(ism), "ism_r": ism,
+                 "cert_ism": ism, "filial": fl[0], "maktab": fl[1], "fan": fan, "dars": "", "natija": "tiklandi",
+                 "matn": "", "holat": "hisob", "sabab": "saqlanmay qolgan natija tiklandi (taşakkurnoma ertalab yuborilgan)",
+                 "forward": False, "paket": f"{iso}|tiklandi", "cert": None, "cert_sent": True, "tuzatildi": False, "qolda": True}
+            st["results"].append(r)
+            qoshildi.append(f"{ism} — {fl[0]}")
+        audit(st, "tiklash", f"{iso}: {len(qoshildi)} ta natija tiklandi")
+        save_state(st, key + " tayyor")
+        if qoshildi:
+            say(st, f"♻️ 14-dekabr: saqlanmay qolgan {len(qoshildi)} ta natija hisobga qaytarildi "
+                    "(taşakkurnomalari ertalab yuborilgan):\n" + "\n".join(qoshildi))
+        st["packages"].pop(f"{iso}|yakuniy", None)
+        say(st, "♻️ 14-dekabr kunlik umumiy reyting YANGILANDI:")
+        send_package(st, dt.date(2026, 12, 14))
     key = "hesh-fix|2026-12-04"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
