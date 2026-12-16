@@ -1847,6 +1847,45 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "sitora|2026-12-16"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso, ISM = "2026-12-16", "Isayeva Sitora"
+
+        def _t(r):
+            return ((r.get("matn") or "") + " " + (r.get("ism") or "")).lower()
+        c = [r for r in st["results"] if r["sana"] == iso and "sitora" in _t(r)
+             and any(k in _t(r) for k in ("isay", "isoy", "isae", "isoe", "ісаев"))]
+        if not c:
+            c = [r for r in st["results"] if r["sana"] == iso and "sitora" in _t(r) and r.get("filial") != "Farğona"]
+        fil = find_filial("Samarqand")
+        if c:
+            r = c[-1]
+            old = f"«{r.get('ism') or '—'}» ({r.get('filial') or '—'}, {r['holat']})"
+        else:
+            st["rid"] += 1
+            r = {"id": st["rid"], "chat": st.get("group"), "mid": -st["rid"], "link": "", "media": None,
+                 "posted": f"{iso}T17:00:00+05:00", "sana": iso, "ism": ISM, "ism_n": name_key(ISM), "ism_r": None,
+                 "cert_ism": None, "filial": fil[0], "maktab": fil[1], "fan": "Kamondan o'q otish", "dars": "",
+                 "natija": "", "matn": "", "holat": "hisob", "sabab": "", "forward": False, "paket": None,
+                 "cert": None, "cert_sent": False, "tuzatildi": False, "qolda": True}
+            st["results"].append(r)
+            old = "eʼlon tizimda topilmadi — qölda qöşildi"
+        r["filial"], r["maktab"] = fil
+        r["fan"] = "Kamondan o'q otish"
+        r["ism"] = ISM
+        if r["holat"] != "hisob":
+            r["holat"], r["sabab"] = "hisob", ""
+        r["paket"] = r.get("paket") or f"{iso}|yakuniy"
+        fix_name(st, r, ISM)
+        if not r["cert_sent"] or r.get("tuzatildi"):
+            deliver_now(st, r)
+        audit(st, "ism-fix", f"#{r['id']} {old} -> {ISM} (Samarqand, Kamondan öq otiş)")
+        save_state(st, key + " tayyor")
+        say(st, f"✏️ #{r['id']} {old} → «{cname(r)}», Samarqand, Kamondan öq otiş. "
+                f"Taşakkurnoma № {r['cert'] or '—':04} yuborildi." if r.get("cert") else
+                f"✏️ #{r['id']} {old} → «{cname(r)}» — taşakkurnoma yuborilmadi, tekşiriş kerak.")
     key = "tiklash|2026-12-14"
     if key not in st["fixes_done"]:
         st["fixes_done"].append(key)
