@@ -1847,6 +1847,28 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "nigina|2026-12-16"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso = "2026-12-16"
+        bugun = [r for r in st["results"] if r["sana"] == iso and r["chat"] == st["group"] and r["mid"] > 0]
+        r = max(bugun, key=lambda x: x["mid"]) if bugun else None
+        p = parse_post(r.get("matn") or "") if r else None
+        if r and p and p.get("ism") and "nigina" in p["ism"].lower():
+            done = reparse_fix(st, iso, [r["mid"]])
+            if r["holat"] == "hisob" and (not r["cert_sent"] or r.get("tuzatildi")):
+                r["paket"] = r.get("paket") or f"{iso}|yakuniy"
+                if held(r):
+                    resolve(st, r, "post", None, {"first_name": "Ahmadxonov Yosinxon (egasi körsatmasi)"})
+                deliver_now(st, r)
+            save_state(st, key + " tayyor")
+            say(st, "✏️ Tahrirlangan oxirgi eʼlon qayta öqildi, taşakkurnoma yangi ism bilan yuborildi:\n" + "\n".join(done or [f"#{r['id']} {cname(r)}"]))
+        else:
+            save_state(st, key + " topilmadi")
+            say(st, "⚠️ Oxirgi eʼlonda (#{}) «Nigina» ismi topilmadi: postdagi ism — «{}». Tahrir botga yetib kelmagan bölişi mumkin. "
+                    "Töğri ism, filial va fanni yozing: /tuzat {} Familiya Ism; Filial; fan".format(
+                        r["id"] if r else "—", (p or {}).get("ism") or (r or {}).get("ism") or "—", r["id"] if r else "ID"))
     key = "sitora|2026-12-16"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
