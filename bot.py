@@ -1847,6 +1847,31 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "ism2|2026-12-16"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso, done = "2026-12-16", []
+        bugun = [r for r in st["results"] if r["sana"] == iso and r["holat"] == "hisob"]
+        si = [r for r in bugun if "sitora" in (r.get("ism") or "").lower() and r["filial"] == "Samarqand"]
+        if si:
+            r = si[-1]
+            r["ism"] = "Isoyeva Sitora"
+            fix_name(st, r, "Isoyeva Sitora")
+            done.append(f"#{r['id']} {cname(r)} — Samarqand, Kamondan öq otiş (№ {r['cert']})")
+        ni = [r for r in bugun if r.get("cert") == 577 and r["filial"] == "Samarqand"]
+        if ni:
+            r = ni[-1]
+            old = cname(r)
+            r["ism"] = "Çölponova Nigina"
+            r["fan"] = "Suzish"
+            fix_name(st, r, "Çölponova Nigina")
+            done.append(f"#{r['id']} «{old}» → {cname(r)} — Samarqand, Suziş (№ {r['cert']})")
+        save_state(st, key + " tayyor")
+        say(st, "✏️ Ismlar töğrilandi, taşakkurnomalar yangi ism bilan yuborildi:\n" + ("\n".join(done) or "— topilmadi"))
+        st["packages"].pop(f"{iso}|yakuniy", None)
+        say(st, "♻️ 16-dekabr kunlik umumiy reyting YANGILANDI:")
+        send_package(st, dt.date(2026, 12, 16))
     key = "nigina|2026-12-16"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
