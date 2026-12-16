@@ -1,5 +1,5 @@
 {
-"yangilandi": "2026-12-16T13:20:18",
+"yangilandi": "2026-12-16T13:33:16",
 "certs": [
 {
 "n": 154,
@@ -4033,38 +4033,138 @@
 },
 {
 "n": 566,
-"ism": "Isayeva Sitora",
-"filial": "Samarqand",
-"fan": "Kamondan öq otiş",
-"sana": "2026-12-16",
-"maktab": "registon",
-"img": "c/0566.jpg?v=dcf08f",
-"thumb": "c/0566_t.jpg?v=dcf08f",
-"izoh": "Sitora ustoz, bugungi kamondan oq otiş darsingiz bizda juda iliq taassurot qoldirdi. Bolalarning soğliği va xavfsizligiga bunday eʼtibor — katta masʼuliyat. Bu sizning ilk «Kun öqituvçisi» unvoningiz — çin dildan muborak bölsin! Mehnatingiz uçun samimiy rahmat!",
-"imzo": "— Registon monitoring bölimi"
-},
-{
-"n": 567,
-"ism": "Isoyeva Sitora",
-"filial": "Samarqand",
-"fan": "Kamondan öq otiş",
-"sana": "2026-12-16",
-"maktab": "registon",
-"img": "c/0567.jpg?v=19551c",
-"thumb": "c/0567_t.jpg?v=19551c",
-"izoh": "Sitora ustoz, kamondan oq otiş darsingiz boşidan oxirigaça bir nafasda ötdi. Mavzu oddiydan murakkabga qarab şunday izçil tuşuntirildiki, heç kim adaşmadi. Bolalar intizomli, ammo erkin edi — buni körib xursand böldik. Bu sizning ilk «Kun öqituvçisi» unvoningiz — çin dildan muborak bölsin! Mehnatingiz uçun samimiy rahmat!",
-"imzo": "— Registon monitoring bölimi"
-},
-{
-"n": 568,
 "ism": "Samatova Munavarxon Gafurovna",
 "filial": "Tinçlik",
 "fan": "Boşlanğiç taʼlim",
 "sana": "2026-12-16",
 "maktab": "registon",
-"img": "c/0568.jpg?v=ac322a",
-"thumb": "c/0568_t.jpg?v=ac322a",
+"img": "c/0566.jpg?v=ac322a",
+"thumb": "c/0566_t.jpg?v=ac322a",
 "izoh": "Munavarxon Gafurovna, 2-B sinfdagi darsingizni zavq bilan kuzatdik — bunday darslar köp uçrayvermaydi. Ayniqsa «Skaji v ume» maşqi sinfni bir zumda jonlantirib yubordi. Bolalarni öz fikrini aytişga, öylab topişga undaganingiz alohida tahsinga loyiq. Takrorlaş qismi juda samarali ötdi — bilim puxta mustahkamlandi. 2-marta «Kun öqituvçisi» — demak, bu tasodif emas. Mehnatingiz uçun samimiy rahmat!",
+"imzo": "— Registon monitoring bölimi"
+},
+{
+"n": 567,
+"ism": "Kamilov Ziyod",
+"filial": "Çilonzor",
+"fan": "Şaxmat",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0567.jpg?v=3ea50f",
+"thumb": "c/0567_t.jpg?v=3ea50f"
+},
+{
+"n": 568,
+"ism": "Kurbonova Muştariybegim",
+"filial": "Farğona",
+"fan": "Tasviriy sanʼat",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0568.jpg?v=76f31a",
+"thumb": "c/0568_t.jpg?v=76f31a"
+},
+{
+"n": 569,
+"ism": "Ahmedova Xolidaxon Baxtiyorovna",
+"filial": "Farğona",
+"fan": "Tikuvçilik",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0569.jpg?v=067190",
+"thumb": "c/0569_t.jpg?v=067190"
+},
+{
+"n": 570,
+"ism": "Akramova Sitoraxon",
+"filial": "Farğona",
+"fan": "Kamondan öq otiş",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0570.jpg?v=333dad",
+"thumb": "c/0570_t.jpg?v=333dad"
+},
+{
+"n": 571,
+"ism": "Abdusalomov Dalerjon",
+"filial": "Samarqand",
+"fan": "Şaxmat",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0571.jpg?v=4adde5",
+"thumb": "c/0571_t.jpg?v=4adde5"
+},
+{
+"n": 572,
+"ism": "Urunbayev Sulton",
+"filial": "Farğona",
+"fan": "Ot sporti",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0572.jpg?v=760895",
+"thumb": "c/0572_t.jpg?v=760895"
+},
+{
+"n": 573,
+"ism": "Çoriyeva Munira",
+"filial": "Samarqand",
+"fan": "Şaxmat",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0573.jpg?v=0b1a83",
+"thumb": "c/0573_t.jpg?v=0b1a83"
+},
+{
+"n": 574,
+"ism": "Turakulova Intizor",
+"filial": "Samarqand",
+"fan": "Robototexnika",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0574.jpg?v=eedced",
+"thumb": "c/0574_t.jpg?v=eedced"
+},
+{
+"n": 575,
+"ism": "Rustamov Husan",
+"filial": "Samarqand",
+"fan": "Taekvondo",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0575.jpg?v=fc6321",
+"thumb": "c/0575_t.jpg?v=fc6321"
+},
+{
+"n": 576,
+"ism": "Tadjiyev Mansur",
+"filial": "Samarqand",
+"fan": "Muhandislik",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0576.jpg?v=d57289",
+"thumb": "c/0576_t.jpg?v=d57289"
+},
+{
+"n": 577,
+"ism": "Çölponova Nigina",
+"filial": "Samarqand",
+"fan": "Suziş",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0577.jpg?v=0bb594",
+"thumb": "c/0577_t.jpg?v=0bb594",
+"izoh": "Nigina ustoz, suziş darsingiz boşidan oxirigaça bir nafasda ötdi. Bolalarning soğliği va xavfsizligiga bunday eʼtibor — katta masʼuliyat. Ilk unvoningiz — bu endigina boşlanişi, deb işonamiz. Öquvçilaringizga bergan mehringiz uçun rahmat.",
+"imzo": "— Registon monitoring bölimi"
+},
+{
+"n": 578,
+"ism": "Isoyeva Sitora",
+"filial": "Samarqand",
+"fan": "Kamondan öq otiş",
+"sana": "2026-12-16",
+"maktab": "registon",
+"img": "c/0578.jpg?v=19551c",
+"thumb": "c/0578_t.jpg?v=19551c",
+"izoh": "Sitora ustoz, kamondan oq otiş darsingiz boşidan oxirigaça bir nafasda ötdi. Mavzu oddiydan murakkabga qarab şunday izçil tuşuntirildiki, heç kim adaşmadi. Bolalar intizomli, ammo erkin edi — buni körib xursand böldik. Bu sizning ilk «Kun öqituvçisi» unvoningiz — çin dildan muborak bölsin! Mehnatingiz uçun samimiy rahmat!",
 "imzo": "— Registon monitoring bölimi"
 },
 {
