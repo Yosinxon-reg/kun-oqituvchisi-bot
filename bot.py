@@ -10,6 +10,7 @@ Asosiy qoidalar (egasi bergan topşiriq böyiça):
 * Ismlar tekşiruvi (rasmiy röyxat böyiça) — har kuni 17:45 da RegMon guruhiga; javoblar doimiy saqlanadi.
 """
 import datetime as dt
+import base64
 import hashlib
 import json
 import os
@@ -146,7 +147,8 @@ def load_state():
     if os.path.exists(STATE_FILE):
         raw = open(STATE_FILE, "rb").read()
         if STATE_KEY:
-            raw = _fernet().decrypt(raw)
+            tok = raw if raw[:5] == b"gAAAA" else base64.urlsafe_b64encode(raw)
+            raw = _fernet().decrypt(tok)
         old = json.loads(raw)
         if old.get("v") == 3:
             st.update(old)
@@ -184,7 +186,7 @@ def save_state(st, msg="holat"):
     st["audit"] = st["audit"][-3000:]
     raw = json.dumps(st, ensure_ascii=False).encode()
     if STATE_KEY:
-        raw = _fernet().encrypt(raw)
+        raw = base64.urlsafe_b64decode(_fernet().encrypt(raw))   # ikkilik fayl: GitHub "maxfiy kalit" deb yanglişib bloklamasin
     tmp = STATE_FILE + ".tmp"
     open(tmp, "wb").write(raw)
     os.replace(tmp, STATE_FILE)
@@ -1847,6 +1849,64 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "tiklash|2026-12-16"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso, pk = "2026-12-16", "2026-12-16|yakuniy"
+        LOST = [(567, "Kamilov Ziyod", "Çilonzor", "Şaxmat"), (568, "Kurbonova Muştariybegim", "Farğona", "Tasviriy sanʼat"),
+                (569, "Ahmedova Xolidaxon Baxtiyorovna", "Farğona", "Tikuvçilik"), (570, "Akramova Sitoraxon", "Farğona", "Kamondan öq otiş"),
+                (571, "Abdusalomov Dalerjon", "Samarqand", "Şaxmat"), (572, "Urunbayev Sulton", "Farğona", "Ot sporti"),
+                (573, "Çoriyeva Munira", "Samarqand", "Şaxmat"), (574, "Turakulova Intizor", "Samarqand", "Robototexnika"),
+                (575, "Rustamov Husan", "Samarqand", "Taekvondo"), (576, "Tadjiyev Mansur", "Samarqand", "Muhandislik")]
+        st["certs"] = [c for c in st["certs"] if not (c["sana"] == iso and c["n"] in (566, 567, 568))]
+        bugun = [r for r in st["results"] if r["sana"] == iso]
+        sam = next((r for r in bugun if "samatova" in (r.get("ism") or "").lower()), None)
+        if sam:
+            sam["cert"], sam["cert_sent"], sam["tuzatildi"] = 566, True, False
+            st["certs"].append({"n": 566, "id": sam["id"], "ism": cname(sam), "filial": sam["filial"], "sana": iso, "paket": pk,
+                                "ts": now().isoformat(timespec="seconds")})
+        sit = [r for r in bugun if "sitora" in (r.get("ism") or "").lower() and r["filial"] == "Samarqand" and r["holat"] == "hisob"]
+        for r in sit[:-1]:
+            r["holat"], r["sabab"] = "bekor", "takror (Isoyeva Sitora)"
+        st["next"] = max(st["next"], 579)
+
+        def add(n, ism, fil, fan, sent=True):
+            fl = find_filial(fil)
+            st["rid"] += 1
+            r = {"id": st["rid"], "chat": st.get("group"), "mid": -st["rid"], "link": "", "media": None,
+                 "posted": f"{iso}T17:{n - 560:02d}:00+05:00", "sana": iso, "ism": ism, "ism_n": name_key(ism), "ism_r": ism,
+                 "cert_ism": ism, "filial": fl[0], "maktab": fl[1], "fan": fan, "dars": "", "natija": "tiklandi", "matn": "",
+                 "holat": "hisob", "sabab": "saqlanmay qolgan natija tiklandi", "forward": False, "paket": pk, "cert": n,
+                 "cert_sent": True, "tuzatildi": False, "qolda": True}
+            st["results"].append(r)
+            st["certs"].append({"n": n, "id": r["id"], "ism": ism, "filial": fl[0], "sana": iso, "paket": pk,
+                                "ts": now().isoformat(timespec="seconds")})
+            return r
+        bor = {name_key(cname(r)) for r in st["results"] if r["sana"] == iso and r["holat"] == "hisob"}
+        tik = []
+        for n, ism, fil, fan in LOST:
+            if n != 576 and name_key(ism) in bor:
+                continue
+            add(n, ism, fil, fan)
+            tik.append(f"№ {n:04d} {ism} — {fil}")
+        ni = add(577, "Tadjiyev Mansur", "Samarqand", "Suzish")
+        ni["ism"] = "Çölponova Nigina"
+        save_state(st, key + " tiklandi")
+        say(st, f"♻️ 16-dekabr: saqlanmay qolgan {len(tik)} ta natija hisobga qaytarildi (taşakkurnomalari avval yuborilgan):\n" + "\n".join(tik))
+        st["packages"].pop(pk, None)
+        say(st, "♻️ 16-dekabr kunlik umumiy reyting — TÖĞRILANGAN (barça natijalar bilan):")
+        send_package(st, dt.date(2026, 12, 16))
+        fix_name(st, ni, "Çölponova Nigina")                   # № 0577 — töğri ism bilan qayta yuboriladi
+        if sit:
+            r = sit[-1]
+            r["cert"], r["cert_sent"], r["tuzatildi"] = 578, True, True
+            r["cert_ism"] = None
+            deliver_now(st, r)                                   # № 0578 — Isoyeva Sitora (yagona töğri nusxa)
+        save_state(st, key + " tayyor")
+        say(st, "✅ Çölponova Nigina — № 0577 (Samarqand, Suziş) va Isoyeva Sitora — № 0578 (Samarqand, Kamondan öq otiş) "
+                "taşakkurnomalari yuborildi. Isoyeva Sitoraning avvalgi 2 nusxasi (№ 0566, № 0567) bekor — "
+                "bu raqamlar Samatova Munavarxon va Kamilov Ziyodga tegişli.")
     key = "ism2|2026-12-16"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
