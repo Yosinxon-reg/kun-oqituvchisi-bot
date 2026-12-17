@@ -1849,6 +1849,15 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "batirova-qayta|2026-12-17"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        r = next((r for r in st["results"] if r["sana"] == "2026-12-17" and r.get("cert") == 587 and r["holat"] == "hisob"), None)
+        if r:
+            st["certs"] = [c for c in st["certs"] if c["n"] != 587]
+            send_cert(st, r, 587, r.get("paket") or "2026-12-17|qolda")
+        save_state(st, key + " tayyor")
     key = "sobirova|2026-12-17"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
