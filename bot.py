@@ -1849,6 +1849,32 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "sobirova|2026-12-17"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso = "2026-12-17"
+        sb = [r for r in st["results"] if r["sana"] == iso and r.get("cert") == 586 and r["holat"] == "hisob"]
+        for r in sb:
+            r["holat"], r["sabab"] = "bekor", "guruhga xato yuborilgan (örniga Batirova Nigina)"
+        st["certs"] = [c for c in st["certs"] if not (c["sana"] == iso and c["n"] == 586)]
+        fl = find_filial("Çilonzor")
+        st["rid"] += 1
+        ISM = "Batirova Nigina Kaxramonovna"
+        r = {"id": st["rid"], "chat": st.get("group"), "mid": -st["rid"], "link": "", "media": None,
+             "posted": now().isoformat(timespec="seconds"), "sana": iso, "ism": ISM, "ism_n": name_key(ISM), "ism_r": None,
+             "cert_ism": None, "filial": fl[0], "maktab": fl[1], "fan": "Boshlang'ich ta'lim", "dars": "", "natija": "",
+             "matn": "", "holat": "hisob", "sabab": "", "forward": False, "paket": None, "cert": None, "cert_sent": False,
+             "tuzatildi": False, "qolda": True}
+        st["results"].append(r)
+        apply_check(st, r)
+        fix_name(st, r, ISM)
+        r["paket"] = r.get("paket") or f"{iso}|qolda"
+        deliver_now(st, r)
+        audit(st, "almaştirildi", f"{iso}: Sobirova Kamola (№ 0586) bekor -> {cname(r)} № {r.get('cert')}")
+        save_state(st, key + " tayyor")
+        say(st, f"✏️ 17-dekabr: Sobirova Kamola Saibovna (Farğona, № 0586) bugungi röyxatdan va reytingdan çiqarildi. "
+                f"Örniga {cname(r)} (Çilonzor, Boşlanğiç taʼlim) — taşakkurnoma № {r.get('cert') or 0:04d} yuborildi.")
     key = "tiklash|2026-12-16"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
