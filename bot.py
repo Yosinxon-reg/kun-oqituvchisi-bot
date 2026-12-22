@@ -1849,6 +1849,40 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "homidov|2026-12-22"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        iso, ISM = "2026-12-22", "Homidov Abdumajid"
+        fl = find_filial("Farğona")
+        c = [r for r in st["results"] if r["sana"] == iso and "homidov" in ((r.get("matn") or "") + " " + (r.get("ism") or "")).lower()]
+        if c:
+            r = c[-1]
+            old = f"topildi (#{r['id']}, {r['holat']})"
+        else:
+            st["rid"] += 1
+            r = {"id": st["rid"], "chat": st.get("group"), "mid": -st["rid"], "link": "", "media": None,
+                 "posted": now().isoformat(timespec="seconds"), "sana": iso, "ism": ISM, "ism_n": name_key(ISM), "ism_r": None,
+                 "cert_ism": None, "filial": fl[0], "maktab": fl[1], "fan": "Muhandislik", "dars": "", "natija": "25 ball",
+                 "matn": "", "holat": "hisob", "sabab": "", "forward": False, "paket": None, "cert": None, "cert_sent": False,
+                 "tuzatildi": False, "qolda": True}
+            st["results"].append(r)
+            old = "eʼlon bot tomonidan öqilmagan — qölda qöşildi"
+        r["ism"], r["fan"] = ISM, "Muhandislik"
+        r["filial"], r["maktab"] = fl
+        if r["holat"] != "hisob":
+            r["holat"], r["sabab"] = "hisob", ""
+        if r.get("nc") is None:
+            apply_check(st, r)
+        if held(r):
+            resolve(st, r, "new", None, {"first_name": "Ahmadxonov Yosinxon (egasi körsatmasi)"})
+        fix_name(st, r, ISM)
+        r["paket"] = r.get("paket") or f"{iso}|yakuniy"
+        if not r["cert_sent"] or r.get("tuzatildi"):
+            deliver_now(st, r)
+        audit(st, "qolda", f"{iso}: {ISM} (Farğona, Muhandislik) — {old}")
+        save_state(st, key + " tayyor")
+        say(st, f"✅ {cname(r)} — Farğona, Muhandislik, 25 ball ({old}). Taşakkurnoma № {r.get('cert') or 0:04d} yuborildi.")
     key = "batirova-qayta|2026-12-17"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
