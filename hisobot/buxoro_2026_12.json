@@ -1,0 +1,906 @@
+{
+ "yaratildi": "2026-12-26T11:55:10+05:00",
+ "monthly_hist": [
+  [
+   "Farğona",
+   92.5,
+   "2026-05",
+   "2025–2026"
+  ],
+  [
+   "Çilonzor",
+   88.6,
+   "2026-10",
+   "2026–2027"
+  ],
+  [
+   "Farğona",
+   64.7,
+   "2026-04",
+   "2025–2026"
+  ],
+  [
+   "Yunusobod",
+   64.4,
+   "2026-05",
+   "2025–2026"
+  ],
+  [
+   "Yunusobod",
+   61.4,
+   "2026-09",
+   "2026–2027"
+  ],
+  [
+   "Farğona",
+   60.5,
+   "2026-10",
+   "2026–2027"
+  ],
+  [
+   "Çilonzor",
+   59.1,
+   "2026-09",
+   "2026–2027"
+  ],
+  [
+   "Tinçlik",
+   57.3,
+   "2026-09",
+   "2026–2027"
+  ],
+  [
+   "Yunusobod",
+   55.7,
+   "2026-10",
+   "2026–2027"
+  ],
+  [
+   "Farğona",
+   54.4,
+   "2026-09",
+   "2026–2027"
+  ],
+  [
+   "Tinçlik",
+   53.0,
+   "2026-05",
+   "2025–2026"
+  ],
+  [
+   "Samarqand",
+   52.5,
+   "2026-05",
+   "2025–2026"
+  ],
+  [
+   "Farğona",
+   50.7,
+   "2026-02",
+   "2025–2026"
+  ],
+  [
+   "Samarqand",
+   50.6,
+   "2026-10",
+   "2026–2027"
+  ],
+  [
+   "Farğona",
+   47.9,
+   "2026-03",
+   "2025–2026"
+  ],
+  [
+   "Çilonzor",
+   45.0,
+   "2026-04",
+   "2025–2026"
+  ],
+  [
+   "Tinçlik",
+   45.8,
+   "2026-11",
+   "2026–2027"
+  ],
+  [
+   "Çilonzor",
+   92.6,
+   "2026-11",
+   "2026–2027"
+  ],
+  [
+   "Yunusobod",
+   81.0,
+   "2026-11",
+   "2026–2027"
+  ],
+  [
+   "Samarqand",
+   56.5,
+   "2026-11",
+   "2026–2027"
+  ],
+  [
+   "Farğona",
+   89.5,
+   "2026-11",
+   "2026–2027"
+  ],
+  [
+   "Buxoro",
+   58.6,
+   "2026-11",
+   "2026–2027"
+  ],
+  [
+   "Turkiston",
+   45.1,
+   "2026-11",
+   "2026–2027"
+  ]
+ ],
+ "xodim_v": [
+  {
+   "from": "2026-11-01",
+   "counts": {
+    "Tinçlik": 96,
+    "Çilonzor": 54,
+    "Yunusobod": 79,
+    "Samarqand": 85,
+    "Farğona": 86,
+    "Buxoro": 58,
+    "Turkiston": 51
+   }
+  }
+ ],
+ "oylar": {
+  "2026-11": {
+   "order": [
+    "Çilonzor",
+    "Farğona",
+    "Yunusobod",
+    "Buxoro",
+    "Samarqand",
+    "Tinçlik",
+    "Turkiston"
+   ],
+   "ranks": {
+    "Çilonzor": 1,
+    "Farğona": 2,
+    "Yunusobod": 3,
+    "Buxoro": 4,
+    "Samarqand": 5,
+    "Tinçlik": 6,
+    "Turkiston": 7
+   },
+   "foiz": {
+    "Tinçlik": 45.83,
+    "Çilonzor": 92.59,
+    "Yunusobod": 81.01,
+    "Samarqand": 56.47,
+    "Farğona": 89.53,
+    "Buxoro": 58.62,
+    "Turkiston": 45.1
+   },
+   "soni": {
+    "Tinçlik": 44,
+    "Çilonzor": 50,
+    "Yunusobod": 64,
+    "Samarqand": 48,
+    "Farğona": 77,
+    "Buxoro": 34,
+    "Turkiston": 23
+   },
+   "xodim": {
+    "Tinçlik": 96,
+    "Çilonzor": 54,
+    "Yunusobod": 79,
+    "Samarqand": 85,
+    "Farğona": 86,
+    "Buxoro": 58,
+    "Turkiston": 51
+   }
+  },
+  "2026-12": {
+   "order": [
+    "Çilonzor",
+    "Farğona",
+    "Buxoro",
+    "Yunusobod",
+    "Samarqand",
+    "Tinçlik",
+    "Turkiston"
+   ],
+   "ranks": {
+    "Çilonzor": 1,
+    "Farğona": 2,
+    "Buxoro": 3,
+    "Yunusobod": 4,
+    "Samarqand": 5,
+    "Tinçlik": 6,
+    "Turkiston": 7
+   },
+   "foiz": {
+    "Tinçlik": 39.58,
+    "Çilonzor": 87.04,
+    "Yunusobod": 62.03,
+    "Samarqand": 55.29,
+    "Farğona": 67.44,
+    "Buxoro": 65.52,
+    "Turkiston": 27.45
+   },
+   "soni": {
+    "Tinçlik": 38,
+    "Çilonzor": 47,
+    "Yunusobod": 49,
+    "Samarqand": 47,
+    "Farğona": 58,
+    "Buxoro": 38,
+    "Turkiston": 14
+   },
+   "xodim": {
+    "Tinçlik": 96,
+    "Çilonzor": 54,
+    "Yunusobod": 79,
+    "Samarqand": 85,
+    "Farğona": 86,
+    "Buxoro": 58,
+    "Turkiston": 51
+   }
+  }
+ },
+ "top10": [
+  [
+   "Çilonzor",
+   92.6,
+   "2026-11",
+   "2026–2027",
+   false
+  ],
+  [
+   "Farğona",
+   92.5,
+   "2026-05",
+   "2025–2026",
+   false
+  ],
+  [
+   "Farğona",
+   89.5,
+   "2026-11",
+   "2026–2027",
+   false
+  ],
+  [
+   "Çilonzor",
+   88.6,
+   "2026-10",
+   "2026–2027",
+   false
+  ],
+  [
+   "Çilonzor",
+   87.0,
+   "2026-12",
+   "2026–2027",
+   true
+  ],
+  [
+   "Yunusobod",
+   81.0,
+   "2026-11",
+   "2026–2027",
+   false
+  ],
+  [
+   "Farğona",
+   67.4,
+   "2026-12",
+   "2026–2027",
+   true
+  ],
+  [
+   "Buxoro",
+   65.5,
+   "2026-12",
+   "2026–2027",
+   true
+  ],
+  [
+   "Farğona",
+   64.7,
+   "2026-04",
+   "2025–2026",
+   false
+  ],
+  [
+   "Yunusobod",
+   64.4,
+   "2026-05",
+   "2025–2026",
+   false
+  ]
+ ],
+ "best": {
+  "Farğona": [
+   "Farğona",
+   92.5,
+   "2026-05",
+   "2025–2026",
+   false
+  ],
+  "Çilonzor": [
+   "Çilonzor",
+   92.6,
+   "2026-11",
+   "2026–2027",
+   false
+  ],
+  "Yunusobod": [
+   "Yunusobod",
+   81.0,
+   "2026-11",
+   "2026–2027",
+   false
+  ],
+  "Tinçlik": [
+   "Tinçlik",
+   57.3,
+   "2026-09",
+   "2026–2027",
+   false
+  ],
+  "Samarqand": [
+   "Samarqand",
+   56.5,
+   "2026-11",
+   "2026–2027",
+   false
+  ],
+  "Buxoro": [
+   "Buxoro",
+   65.5,
+   "2026-12",
+   "2026–2027",
+   true
+  ],
+  "Turkiston": [
+   "Turkiston",
+   45.1,
+   "2026-11",
+   "2026–2027",
+   false
+  ]
+ },
+ "top_br": [
+  [
+   "Farğona",
+   13,
+   "2026-12-16"
+  ],
+  [
+   "Yunusobod",
+   11,
+   "2026-11-10"
+  ],
+  [
+   "Yunusobod",
+   11,
+   "2026-12-16"
+  ],
+  [
+   "Farğona",
+   9,
+   "2026-11-12"
+  ],
+  [
+   "Yunusobod",
+   9,
+   "2026-11-16"
+  ]
+ ],
+ "kunlik": {
+  "2026-11-09": {
+   "Tinçlik": 2,
+   "Çilonzor": 3,
+   "Yunusobod": 6,
+   "Samarqand": 3,
+   "Farğona": 2,
+   "Buxoro": 2,
+   "Turkiston": 3
+  },
+  "2026-11-10": {
+   "Tinçlik": 0,
+   "Çilonzor": 3,
+   "Yunusobod": 11,
+   "Samarqand": 0,
+   "Farğona": 1,
+   "Buxoro": 4,
+   "Turkiston": 1
+  },
+  "2026-11-11": {
+   "Tinçlik": 4,
+   "Çilonzor": 2,
+   "Yunusobod": 1,
+   "Samarqand": 6,
+   "Farğona": 5,
+   "Buxoro": 1,
+   "Turkiston": 2
+  },
+  "2026-11-12": {
+   "Tinçlik": 5,
+   "Çilonzor": 4,
+   "Yunusobod": 2,
+   "Samarqand": 6,
+   "Farğona": 9,
+   "Buxoro": 3,
+   "Turkiston": 2
+  },
+  "2026-11-13": {
+   "Tinçlik": 3,
+   "Çilonzor": 1,
+   "Yunusobod": 1,
+   "Samarqand": 2,
+   "Farğona": 2,
+   "Buxoro": 2,
+   "Turkiston": 1
+  },
+  "2026-11-14": {
+   "Tinçlik": 2,
+   "Çilonzor": 3,
+   "Yunusobod": 0,
+   "Samarqand": 2,
+   "Farğona": 0,
+   "Buxoro": 0,
+   "Turkiston": 1
+  },
+  "2026-11-16": {
+   "Tinçlik": 3,
+   "Çilonzor": 5,
+   "Yunusobod": 9,
+   "Samarqand": 1,
+   "Farğona": 4,
+   "Buxoro": 2,
+   "Turkiston": 1
+  },
+  "2026-11-17": {
+   "Tinçlik": 1,
+   "Çilonzor": 2,
+   "Yunusobod": 3,
+   "Samarqand": 2,
+   "Farğona": 3,
+   "Buxoro": 1,
+   "Turkiston": 1
+  },
+  "2026-11-18": {
+   "Tinçlik": 1,
+   "Çilonzor": 1,
+   "Yunusobod": 2,
+   "Samarqand": 3,
+   "Farğona": 4,
+   "Buxoro": 1,
+   "Turkiston": 1
+  },
+  "2026-11-19": {
+   "Tinçlik": 4,
+   "Çilonzor": 1,
+   "Yunusobod": 2,
+   "Samarqand": 4,
+   "Farğona": 0,
+   "Buxoro": 3,
+   "Turkiston": 1
+  },
+  "2026-11-20": {
+   "Tinçlik": 1,
+   "Çilonzor": 2,
+   "Yunusobod": 3,
+   "Samarqand": 1,
+   "Farğona": 2,
+   "Buxoro": 0,
+   "Turkiston": 0
+  },
+  "2026-11-21": {
+   "Tinçlik": 1,
+   "Çilonzor": 0,
+   "Yunusobod": 0,
+   "Samarqand": 0,
+   "Farğona": 1,
+   "Buxoro": 0,
+   "Turkiston": 0
+  },
+  "2026-11-23": {
+   "Tinçlik": 2,
+   "Çilonzor": 3,
+   "Yunusobod": 2,
+   "Samarqand": 3,
+   "Farğona": 4,
+   "Buxoro": 0,
+   "Turkiston": 2
+  },
+  "2026-11-24": {
+   "Tinçlik": 4,
+   "Çilonzor": 0,
+   "Yunusobod": 3,
+   "Samarqand": 2,
+   "Farğona": 5,
+   "Buxoro": 1,
+   "Turkiston": 2
+  },
+  "2026-11-25": {
+   "Tinçlik": 2,
+   "Çilonzor": 1,
+   "Yunusobod": 2,
+   "Samarqand": 0,
+   "Farğona": 2,
+   "Buxoro": 2,
+   "Turkiston": 0
+  },
+  "2026-11-26": {
+   "Tinçlik": 1,
+   "Çilonzor": 3,
+   "Yunusobod": 4,
+   "Samarqand": 1,
+   "Farğona": 8,
+   "Buxoro": 4,
+   "Turkiston": 1
+  },
+  "2026-11-27": {
+   "Tinçlik": 0,
+   "Çilonzor": 6,
+   "Yunusobod": 3,
+   "Samarqand": 4,
+   "Farğona": 5,
+   "Buxoro": 1,
+   "Turkiston": 0
+  },
+  "2026-11-28": {
+   "Tinçlik": 0,
+   "Çilonzor": 0,
+   "Yunusobod": 0,
+   "Samarqand": 2,
+   "Farğona": 2,
+   "Buxoro": 1,
+   "Turkiston": 0
+  },
+  "2026-11-30": {
+   "Tinçlik": 0,
+   "Çilonzor": 0,
+   "Yunusobod": 1,
+   "Samarqand": 0,
+   "Farğona": 0,
+   "Buxoro": 0,
+   "Turkiston": 0
+  },
+  "2026-12-01": {
+   "Tinçlik": 0,
+   "Çilonzor": 1,
+   "Yunusobod": 3,
+   "Samarqand": 3,
+   "Farğona": 1,
+   "Buxoro": 1,
+   "Turkiston": 2
+  },
+  "2026-12-02": {
+   "Tinçlik": 1,
+   "Çilonzor": 2,
+   "Yunusobod": 1,
+   "Samarqand": 0,
+   "Farğona": 3,
+   "Buxoro": 4,
+   "Turkiston": 0
+  },
+  "2026-12-03": {
+   "Tinçlik": 2,
+   "Çilonzor": 1,
+   "Yunusobod": 2,
+   "Samarqand": 3,
+   "Farğona": 4,
+   "Buxoro": 3,
+   "Turkiston": 0
+  },
+  "2026-12-04": {
+   "Tinçlik": 2,
+   "Çilonzor": 5,
+   "Yunusobod": 4,
+   "Samarqand": 1,
+   "Farğona": 0,
+   "Buxoro": 2,
+   "Turkiston": 1
+  },
+  "2026-12-05": {
+   "Tinçlik": 3,
+   "Çilonzor": 0,
+   "Yunusobod": 1,
+   "Samarqand": 0,
+   "Farğona": 1,
+   "Buxoro": 0,
+   "Turkiston": 0
+  },
+  "2026-12-07": {
+   "Tinçlik": 1,
+   "Çilonzor": 1,
+   "Yunusobod": 1,
+   "Samarqand": 0,
+   "Farğona": 3,
+   "Buxoro": 2,
+   "Turkiston": 0
+  },
+  "2026-12-09": {
+   "Tinçlik": 4,
+   "Çilonzor": 4,
+   "Yunusobod": 2,
+   "Samarqand": 2,
+   "Farğona": 6,
+   "Buxoro": 0,
+   "Turkiston": 1
+  },
+  "2026-12-10": {
+   "Tinçlik": 0,
+   "Çilonzor": 2,
+   "Yunusobod": 4,
+   "Samarqand": 5,
+   "Farğona": 3,
+   "Buxoro": 3,
+   "Turkiston": 0
+  },
+  "2026-12-11": {
+   "Tinçlik": 0,
+   "Çilonzor": 2,
+   "Yunusobod": 2,
+   "Samarqand": 1,
+   "Farğona": 3,
+   "Buxoro": 0,
+   "Turkiston": 1
+  },
+  "2026-12-12": {
+   "Tinçlik": 0,
+   "Çilonzor": 1,
+   "Yunusobod": 1,
+   "Samarqand": 0,
+   "Farğona": 0,
+   "Buxoro": 2,
+   "Turkiston": 0
+  },
+  "2026-12-14": {
+   "Tinçlik": 4,
+   "Çilonzor": 1,
+   "Yunusobod": 3,
+   "Samarqand": 4,
+   "Farğona": 1,
+   "Buxoro": 1,
+   "Turkiston": 1
+  },
+  "2026-12-15": {
+   "Tinçlik": 5,
+   "Çilonzor": 3,
+   "Yunusobod": 3,
+   "Samarqand": 1,
+   "Farğona": 2,
+   "Buxoro": 1,
+   "Turkiston": 0
+  },
+  "2026-12-16": {
+   "Tinçlik": 1,
+   "Çilonzor": 5,
+   "Yunusobod": 11,
+   "Samarqand": 8,
+   "Farğona": 13,
+   "Buxoro": 5,
+   "Turkiston": 1
+  },
+  "2026-12-17": {
+   "Tinçlik": 3,
+   "Çilonzor": 2,
+   "Yunusobod": 2,
+   "Samarqand": 2,
+   "Farğona": 1,
+   "Buxoro": 2,
+   "Turkiston": 0
+  },
+  "2026-12-18": {
+   "Tinçlik": 4,
+   "Çilonzor": 3,
+   "Yunusobod": 1,
+   "Samarqand": 5,
+   "Farğona": 1,
+   "Buxoro": 6,
+   "Turkiston": 1
+  },
+  "2026-12-19": {
+   "Tinçlik": 0,
+   "Çilonzor": 0,
+   "Yunusobod": 0,
+   "Samarqand": 0,
+   "Farğona": 0,
+   "Buxoro": 1,
+   "Turkiston": 0
+  },
+  "2026-12-21": {
+   "Tinçlik": 3,
+   "Çilonzor": 2,
+   "Yunusobod": 6,
+   "Samarqand": 2,
+   "Farğona": 2,
+   "Buxoro": 1,
+   "Turkiston": 1
+  },
+  "2026-12-22": {
+   "Tinçlik": 2,
+   "Çilonzor": 7,
+   "Yunusobod": 1,
+   "Samarqand": 1,
+   "Farğona": 3,
+   "Buxoro": 4,
+   "Turkiston": 4
+  },
+  "2026-12-23": {
+   "Tinçlik": 1,
+   "Çilonzor": 4,
+   "Yunusobod": 0,
+   "Samarqand": 3,
+   "Farğona": 4,
+   "Buxoro": 0,
+   "Turkiston": 1
+  },
+  "2026-12-24": {
+   "Tinçlik": 1,
+   "Çilonzor": 0,
+   "Yunusobod": 0,
+   "Samarqand": 4,
+   "Farğona": 6,
+   "Buxoro": 0,
+   "Turkiston": 0
+  },
+  "2026-12-25": {
+   "Tinçlik": 1,
+   "Çilonzor": 1,
+   "Yunusobod": 1,
+   "Samarqand": 1,
+   "Farğona": 1,
+   "Buxoro": 0,
+   "Turkiston": 0
+  },
+  "2026-12-26": {
+   "Tinçlik": 0,
+   "Çilonzor": 0,
+   "Yunusobod": 0,
+   "Samarqand": 1,
+   "Farğona": 0,
+   "Buxoro": 0,
+   "Turkiston": 0
+  }
+ },
+ "dekabr_haftalik": {
+  "2026-12-07": {
+   "order": [
+    "Buxoro",
+    "Çilonzor",
+    "Yunusobod",
+    "Farğona",
+    "Tinçlik",
+    "Samarqand",
+    "Turkiston"
+   ],
+   "foiz": {
+    "Tinçlik": 9.38,
+    "Çilonzor": 18.52,
+    "Yunusobod": 15.19,
+    "Samarqand": 8.24,
+    "Farğona": 13.95,
+    "Buxoro": 20.69,
+    "Turkiston": 5.88
+   },
+   "soni": {
+    "Tinçlik": 9,
+    "Çilonzor": 10,
+    "Yunusobod": 12,
+    "Samarqand": 7,
+    "Farğona": 12,
+    "Buxoro": 12,
+    "Turkiston": 3
+   }
+  },
+  "2026-12-14": {
+   "order": [
+    "Çilonzor",
+    "Buxoro",
+    "Yunusobod",
+    "Farğona",
+    "Samarqand",
+    "Tinçlik",
+    "Turkiston"
+   ],
+   "foiz": {
+    "Tinçlik": 17.71,
+    "Çilonzor": 37.04,
+    "Yunusobod": 30.38,
+    "Samarqand": 22.35,
+    "Farğona": 29.07,
+    "Buxoro": 31.03,
+    "Turkiston": 11.76
+   },
+   "soni": {
+    "Tinçlik": 17,
+    "Çilonzor": 20,
+    "Yunusobod": 24,
+    "Samarqand": 19,
+    "Farğona": 25,
+    "Buxoro": 18,
+    "Turkiston": 6
+   }
+  },
+  "2026-12-21": {
+   "order": [
+    "Çilonzor",
+    "Yunusobod",
+    "Buxoro",
+    "Farğona",
+    "Samarqand",
+    "Tinçlik",
+    "Turkiston"
+   ],
+   "foiz": {
+    "Tinçlik": 34.38,
+    "Çilonzor": 64.81,
+    "Yunusobod": 59.49,
+    "Samarqand": 43.53,
+    "Farğona": 51.16,
+    "Buxoro": 58.62,
+    "Turkiston": 17.65
+   },
+   "soni": {
+    "Tinçlik": 33,
+    "Çilonzor": 35,
+    "Yunusobod": 47,
+    "Samarqand": 37,
+    "Farğona": 44,
+    "Buxoro": 34,
+    "Turkiston": 9
+   }
+  },
+  "2026-12-26": {
+   "order": [
+    "Çilonzor",
+    "Farğona",
+    "Buxoro",
+    "Yunusobod",
+    "Samarqand",
+    "Tinçlik",
+    "Turkiston"
+   ],
+   "foiz": {
+    "Tinçlik": 39.58,
+    "Çilonzor": 87.04,
+    "Yunusobod": 62.03,
+    "Samarqand": 55.29,
+    "Farğona": 67.44,
+    "Buxoro": 65.52,
+    "Turkiston": 27.45
+   },
+   "soni": {
+    "Tinçlik": 38,
+    "Çilonzor": 47,
+    "Yunusobod": 49,
+    "Samarqand": 47,
+    "Farğona": 58,
+    "Buxoro": 38,
+    "Turkiston": 14
+   }
+  }
+ },
+ "buxoro_dek": {
+  "natija": 38,
+  "ustoz": 26,
+  "fan": {
+   "Ingliz tili": 15,
+   "Rus tili": 2,
+   "Ona tili": 2,
+   "Boşlanğiç taʼlim": 13,
+   "Arab tili": 1,
+   "Matematika": 3,
+   "Informatika": 1,
+   "Muhandislik": 1
+  }
+ }
+}
