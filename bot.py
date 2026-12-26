@@ -2759,6 +2759,12 @@ def handle_private(st, m):
         st["owner"] = chat
         say(st, HELP)
         return True
+    if chat not in owners(st) and text.split("@")[0].lower() in ("/ulash", "/ulaş"):   # egasining ikkinçi profili
+        frm = m.get("from") or {}
+        st.setdefault("kutish", {})[str(chat)] = who(frm)
+        say(st, f"🔐 Ulaniş sörovi: {who(frm)}\nID: {chat}\n\nŞu profilga ham sizga boradigan barça maʼlumotlar borsin desangiz: /ruxsat {chat}")
+        tg("sendMessage", chat_id=chat, text="Sörovingiz Monitoring bölimi rahbariga yuborildi. Ruxsat berilgaç, barça maʼlumotlar şu yerga ham keladi.")
+        return True
     if chat not in owners(st) and tahrir_azo(st, chat):       # Tahrir guruhi a'zosi — faqat shablon
         shablon_javob(st, chat, text)
         return False
