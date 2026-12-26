@@ -1849,6 +1849,17 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "nusxa|2026-12-25"
+    if key not in st["fixes_done"]:
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        tgt = [x for x in st.get("extra_owners", [])]
+        if tgt:
+            tot = sum(copy_certs(st, c, "2026-12-25") for c in tgt)
+            say(st, f"📎 25-dekabr: {tot} ta taşakkurnoma qöşimça profilga yuborildi.")
+        else:
+            say(st, "⚠️ Qöşimça profil hali ulanmagan: ikkinçi profildan /ulash yuboring, keyin şu yerda /ruxsat ID ni bosing. Söng /nusxa 2026-12-25")
+        save_state(st, key + " tayyor")
     key = "homidov|2026-12-22"
     if key not in st["fixes_done"] and st.get("group"):
         st["fixes_done"].append(key)
