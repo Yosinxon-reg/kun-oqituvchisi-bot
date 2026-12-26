@@ -12,6 +12,7 @@ Asosiy qoidalar (egasi bergan topşiriq böyiça):
 import datetime as dt
 import base64
 import hashlib
+import collections
 import json
 import os
 import re
@@ -1849,6 +1850,34 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "buxoro-hisobot|2026-12"
+    if key not in st["fixes_done"]:
+        st["fixes_done"].append(key)
+        try:
+            out = {"yaratildi": now().isoformat(timespec="seconds"), "monthly_hist": st["monthly_hist"],
+                   "xodim_v": [{"from": v["from"], "counts": v["counts"]} for v in st["xodim_v"]], "oylar": {}}
+            for ym in ("2026-11", "2026-12"):
+                order, ranks, frac, cnt, xod = ranking(st, ym)
+                out["oylar"][ym] = {"order": order, "ranks": ranks, "foiz": {f: round(float(frac[f]) * 100, 2) for f in FILIALLAR},
+                                    "soni": cnt, "xodim": xod}
+            rs = records_state(st, now().date())
+            out["top10"], out["best"], out["top_br"] = rs["top10"], rs["best"], rs["top_br"]
+            out["kunlik"] = {iso: day_counts(st, iso) for iso in known_days(st) if iso >= "2026-11-01"}
+            hafta = {}
+            for d in ("2026-12-07", "2026-12-14", "2026-12-21", "2026-12-26"):
+                o, rk, fr, c, x = ranking(st, "2026-12", upto=d)
+                hafta[d] = {"order": o, "foiz": {f: round(float(fr[f]) * 100, 2) for f in FILIALLAR}, "soni": c}
+            out["dekabr_haftalik"] = hafta
+            bx = [r for r in counted(st, "2026-12") if r["filial"] == "Buxoro"]
+            out["buxoro_dek"] = {"natija": len(bx), "ustoz": len({name_key(r["ism"]) for r in bx}),
+                                 "fan": dict(collections.Counter(names.yangi(fan_of(r)) for r in bx))}
+            os.makedirs("hisobot", exist_ok=True)
+            open("hisobot/buxoro_2026_12.json", "w").write(json.dumps(out, ensure_ascii=False, indent=1))
+            if GIT_SYNC:
+                subprocess.run(["git", "add", "hisobot/buxoro_2026_12.json"], check=False)
+        except Exception:
+            traceback.print_exc()
+        save_state(st, key)
     key = "nusxa-video|2026-12-25"
     if key not in st["fixes_done"]:
         st["fixes_done"].append(key)
