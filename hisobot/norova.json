@@ -1,0 +1,192 @@
+{
+ "R": [
+  {
+   "id": 431,
+   "ism": "Axmadova Sarvinoz",
+   "filial": "Buxoro",
+   "fan": "ingliz tili öqituvçisi",
+   "dars": "3-B, 3-soat, 204-xona",
+   "sana": "2026-12-22",
+   "holat": "hisob",
+   "cert": 631,
+   "cert_sent": true,
+   "cert_ism": "Axmadova Sarvinoz Odil qizi",
+   "tuzatildi": false,
+   "paket": "2026-12-22|ustoz",
+   "nc": {
+    "holat": "ok",
+    "rasmiy": "Axmadova Sarvinoz Odil qizi",
+    "nomzodlar": [
+     {
+      "ism": "Axmadova Sarvinoz Odil qizi",
+      "disp": "Axmadova Sarvinoz Odil qizi",
+      "filial": "Buxoro",
+      "fan": "Ingliz tili",
+      "ball": 100
+     }
+    ],
+    "turi": "phon",
+    "izoh": "yozuv röyxatdagi şaklga keltirildi",
+    "qaror": null,
+    "xabar": false,
+    "auto_xabar": false
+   },
+   "mid": 7777,
+   "edited": null
+  },
+  {
+   "id": 433,
+   "ism": "Norova Sarvinoz Karimovna",
+   "filial": "Buxoro",
+   "fan": "ingliz tili öqituvçisi",
+   "dars": "7-C, 1-soat, 305-xona",
+   "sana": "2026-12-22",
+   "holat": "hisob",
+   "cert": 633,
+   "cert_sent": true,
+   "cert_ism": "Norova Sarvinoz Karimovna",
+   "tuzatildi": false,
+   "paket": "2026-12-22|ustoz",
+   "nc": {
+    "holat": "ok",
+    "rasmiy": "Norova Sarvinoz Karimovna",
+    "nomzodlar": [
+     {
+      "ism": "Norova Sarvinoz Karimovna",
+      "disp": "Norova Sarvinoz Karimovna",
+      "filial": "Buxoro",
+      "fan": "Ingliz tili",
+      "ball": 100
+     }
+    ],
+    "turi": "phon",
+    "izoh": "",
+    "qaror": null,
+    "xabar": false,
+    "auto_xabar": false
+   },
+   "mid": 7780,
+   "edited": null
+  },
+  {
+   "id": 474,
+   "ism": "Fayzullayeva Sarvinoz Baxtiyorovna",
+   "filial": "Samarqand",
+   "fan": "matematika öqituvçisi",
+   "dars": "3D.A 1-soat 310-xona",
+   "sana": "2026-12-24",
+   "holat": "hisob",
+   "cert": 674,
+   "cert_sent": true,
+   "cert_ism": "Fayzullayeva Sarvinoz Baxtiyorovna",
+   "tuzatildi": false,
+   "paket": "2026-12-24|ustoz",
+   "nc": {
+    "holat": "ok",
+    "rasmiy": "Fayzullayeva Sarvinoz Baxtiyorovna",
+    "nomzodlar": [
+     {
+      "ism": "Fayzullayeva Sarvinoz Baxtiyorovna",
+      "disp": "Fayzullayeva Sarvinoz Baxtiyorovna",
+      "filial": "Samarqand",
+      "fan": "Matematika",
+      "ball": 100
+     }
+    ],
+    "turi": "phon",
+    "izoh": "",
+    "qaror": null,
+    "xabar": false,
+    "auto_xabar": false
+   },
+   "mid": 8019,
+   "edited": null
+  }
+ ],
+ "C": [
+  {
+   "n": 631,
+   "id": 431,
+   "ism": "Axmadova Sarvinoz Odil qizi",
+   "filial": "Buxoro",
+   "sana": "2026-12-22",
+   "paket": "2026-12-22|ustoz",
+   "ts": "2026-12-22T11:20:37+05:00"
+  },
+  {
+   "n": 633,
+   "id": 433,
+   "ism": "Norova Sarvinoz Karimovna",
+   "filial": "Buxoro",
+   "sana": "2026-12-22",
+   "paket": "2026-12-22|ustoz",
+   "ts": "2026-12-22T11:55:03+05:00"
+  },
+  {
+   "n": 674,
+   "id": 474,
+   "ism": "Fayzullayeva Sarvinoz Baxtiyorovna",
+   "filial": "Samarqand",
+   "sana": "2026-12-24",
+   "paket": "2026-12-24|ustoz",
+   "ts": "2026-12-24T16:12:14+05:00"
+  },
+  {
+   "n": 683,
+   "id": 483,
+   "ism": "Norova Sarvinoz Karimovna",
+   "filial": "Buxoro",
+   "sana": "2026-12-26",
+   "paket": "2026-12-26|ustoz",
+   "ts": "2026-12-26T12:47:32+05:00"
+  }
+ ],
+ "T": [],
+ "A": [
+  [
+   "2026-12-22T10:56:59+05:00",
+   "yangi",
+   "#431 Axmadova Sarvinoz | Buxoro | hisob  | ism: ok"
+  ],
+  [
+   "2026-12-22T11:20:37+05:00",
+   "ustoz",
+   "#431 Axmadova Sarvinoz Odil qizi: taşakkurnoma + video yuborildi (№ 631)"
+  ],
+  [
+   "2026-12-22T11:32:37+05:00",
+   "yangi",
+   "#433 Norova Sarvinoz Karimovna | Buxoro | hisob  | ism: ok"
+  ],
+  [
+   "2026-12-22T11:55:03+05:00",
+   "ustoz",
+   "#433 Norova Sarvinoz Karimovna: taşakkurnoma + video yuborildi (№ 633)"
+  ],
+  [
+   "2026-12-24T15:48:55+05:00",
+   "yangi",
+   "#474 Fayzullayeva Sarvinoz Baxtiyorovna | Samarqand | hisob  | ism: ok"
+  ],
+  [
+   "2026-12-24T16:12:14+05:00",
+   "ustoz",
+   "#474 Fayzullayeva Sarvinoz Baxtiyorovna: taşakkurnoma + video yuborildi (№ 674)"
+  ],
+  [
+   "2026-12-26T12:24:33+05:00",
+   "yangi",
+   "#483 Norova Sarvinoz Karimovna | Buxoro | hisob  | ism: ok"
+  ],
+  [
+   "2026-12-26T12:47:32+05:00",
+   "ustoz",
+   "#483 Norova Sarvinoz Karimovna: taşakkurnoma + video yuborildi (№ 683)"
+  ],
+  [
+   "2026-12-26T12:47:38+05:00",
+   "tahrir",
+   "#483: ('Norova Sarvinoz Karimovna', 'Buxoro', 'hisob') -> ('Xolikova Zarina', 'Buxoro', 'hisob')"
+  ]
+ ]
+}
