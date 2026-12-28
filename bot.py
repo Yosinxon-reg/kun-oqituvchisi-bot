@@ -1850,6 +1850,44 @@ TIKLASH_1214 = [  # 14-dekabr 10:22–15:29 oraliğida saqlanmay qolgan natijala
 
 
 def apply_fixes(st):
+    key = "zarina|2026-12-28"
+    if key not in st["fixes_done"] and st.get("group"):
+        st["fixes_done"].append(key)
+        save_state(st, key)
+        nv = [r for r in st["results"] if r["sana"] >= "2026-12-20" and r["holat"] == "hisob" and r.get("cert")
+              and "norova" in (r.get("ism_r") or r.get("ism") or "").lower() and "sarvin" in (r.get("ism_r") or r.get("ism") or "").lower()]
+        nv.sort(key=lambda r: (r["sana"], r["id"]))
+        if nv:
+            r = nv[-1]
+            old, oldpost = cname(r), r["ism"] or ""
+            r["ism"] = "Xoliqova Zarina Komiljon qizi"
+            fix_name(st, r, "Xoliqova Zarina Komiljon qizi")
+            st["aliases"].pop(names.alias_key(oldpost, r["filial"]), None)   # haqiqiy Norova Sarvinoz keyingi postlari özgarmasin
+            save_state(st, key + " tayyor")
+            say(st, f"✏️ № {r['cert']:04d} ({r['sana']}, {r['filial']}): «{old}» → {cname(r)} — taşakkurnoma töğri ism bilan qayta yuborildi.")
+        else:
+            save_state(st, key + " topilmadi")
+            say(st, "⚠️ Norova Sarvinoz natijasi topilmadi — tekşiraman.")
+    key = "norova-dump|2026-12-28"
+    if key not in st["fixes_done"]:
+        st["fixes_done"].append(key)
+        try:
+            def hit(t):
+                t = (t or "").lower()
+                return "sarvin" in t or "norov" in t or "nörov" in t
+            R = [{k: r.get(k) for k in ("id", "ism", "filial", "fan", "dars", "sana", "holat", "cert", "cert_sent", "cert_ism", "tuzatildi", "paket", "nc", "mid", "edited")}
+                 for r in st["results"] if r["sana"] >= "2026-12-20" and (hit(r.get("ism")) or hit(r.get("cert_ism")))]
+            C = [c for c in st["certs"] if c["sana"] >= "2026-12-20" and hit(c.get("ism"))]
+            T = [{k: r.get(k) for k in ("id", "filial", "sana", "holat", "cert", "cert_sent")}
+                 for r in st["results"] if r["sana"] >= "2026-12-27"]
+            A = [a for a in st["audit"] if a[0] >= "2026-12-20" and hit(str(a))][-60:]
+            os.makedirs("hisobot", exist_ok=True)
+            open("hisobot/norova.json", "w").write(json.dumps({"R": R, "C": C, "T": T, "A": A}, ensure_ascii=False, indent=1, default=str))
+            if GIT_SYNC:
+                subprocess.run(["git", "add", "hisobot/norova.json"], check=False)
+        except Exception:
+            traceback.print_exc()
+        save_state(st, key)
     key = "buxoro-hisobot|2026-12"
     if key not in st["fixes_done"]:
         st["fixes_done"].append(key)
